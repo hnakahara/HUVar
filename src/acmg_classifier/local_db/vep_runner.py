@@ -39,6 +39,11 @@ _CONSEQUENCE_MAP: dict[str, ConsequenceType] = {
     "synonymous_variant": ConsequenceType.SYNONYMOUS,
     "inframe_insertion": ConsequenceType.INFRAME_INSERTION,
     "inframe_deletion": ConsequenceType.INFRAME_DELETION,
+    "protein_altering_variant": ConsequenceType.PROTEIN_ALTERING,
+    # Sequence Ontology: stop_retained_variant is_a synonymous_variant (a silent
+    # change at the stop codon, e.g. p.Ter1864=). Ranked below the in-frame terms
+    # so "inframe_deletion&stop_retained_variant" stays an in-frame deletion.
+    "stop_retained_variant": ConsequenceType.SYNONYMOUS,
     "splice_region_variant": ConsequenceType.SPLICE_REGION,
     "intron_variant": ConsequenceType.INTRON,
     "5_prime_UTR_variant": ConsequenceType.FIVE_PRIME_UTR,
@@ -52,9 +57,11 @@ _CONSEQUENCE_MAP: dict[str, ConsequenceType] = {
 _SEVERITY_ORDER = list(_CONSEQUENCE_MAP.keys())
 # Map ConsequenceType -> rank (lower = more severe). Used to pick the most impactful
 # transcript when multiple MANE Select transcripts overlap the variant.
-_SEVERITY_INDEX: dict[ConsequenceType, int] = {
-    ct: i for i, ct in enumerate(_CONSEQUENCE_MAP.values())
-}
+# First occurrence wins: stop_retained_variant maps to SYNONYMOUS further down,
+# which must not move SYNONYMOUS itself below the in-frame types.
+_SEVERITY_INDEX: dict[ConsequenceType, int] = {}
+for _i, _ct in enumerate(_CONSEQUENCE_MAP.values()):
+    _SEVERITY_INDEX.setdefault(_ct, _i)
 
 
 def _most_severe(terms: list[str]) -> ConsequenceType:
@@ -128,6 +135,15 @@ def _parse_transcript(tc: dict[str, Any]) -> ConsequenceInfo | None:
             protein_pos = int(pp)
         except (TypeError, ValueError):
             pass
+    protein_end = None
+    pe = tc.get("protein_end")
+    if pe is not None:
+        try:
+            protein_end = int(pe)
+        except (TypeError, ValueError):
+            pass
+    if protein_end is None or (protein_pos is not None and protein_end < protein_pos):
+        protein_end = protein_pos
 
     domains_raw = tc.get("domains", [])
     domains = []
@@ -174,6 +190,7 @@ def _parse_transcript(tc: dict[str, Any]) -> ConsequenceInfo | None:
         domains=domains,
         amino_acids=amino_acids,
         protein_position=protein_pos,
+        protein_end=protein_end,
         amino_acid_change=aa_change,
         uniprot_id=uniprot_id,
         intron_distance_from_splice=_parse_intron_distance(hgvs_c),

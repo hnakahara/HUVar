@@ -32,6 +32,9 @@ class ConsequenceInfo(BaseModel):
     amino_acids: Optional[str] = None  # e.g. "R/H"
     codons: Optional[str] = None
     protein_position: Optional[int] = None
+    # Last affected residue (VEP protein_end); equals protein_position for a
+    # single-residue change, larger for multi-residue in-frame indels.
+    protein_end: Optional[int] = None
     codon_position: Optional[int] = None  # genomic codon start (for PS1/PM5)
     # SwissProt (preferred) / TrEMBL accession from VEP --uniprot; used as the
     # join key against the Brandes 2023 ESM1b LLR archive.

@@ -200,12 +200,17 @@ class BPApplicability:
             return ""
         return self._bp1_target.get(gene, "")
 
-    def bp1_excluded(self, gene: str | None, position: int | None) -> bool:
-        """True if *position* falls in a region where BP1 must NOT apply (APC's
-        β-catenin repeat; the BRCA1/2 clinically-important functional domains)."""
+    def bp1_excluded(self, gene: str | None, position: int | None,
+                     end: int | None = None) -> bool:
+        """True if residues *position*..*end* touch a region where BP1 must NOT
+        apply (APC's β-catenin repeat; the BRCA1/2 clinically-important
+        functional domains). A multi-residue in-frame indel is excluded when any
+        residue it spans -- including the flanking residues of an insertion --
+        lies in a region."""
         if not gene or position is None:
             return False
-        return any(a <= position <= b for a, b in self._bp1_exclude.get(gene, ()))
+        last = end if end is not None and end >= position else position
+        return any(position <= b and a <= last for a, b in self._bp1_exclude.get(gene, ()))
 
     def bp1_is_strong(self, gene: str | None) -> bool:
         """True if BP1 is applied at Strong for *gene* (BRCA1/2)."""

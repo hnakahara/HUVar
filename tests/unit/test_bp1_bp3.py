@@ -2,6 +2,7 @@
 import importlib.util
 from pathlib import Path
 from unittest.mock import MagicMock
+import pytest
 
 from acmg_classifier.criteria.bp_genes import BPApplicability
 from acmg_classifier.criteria.benign.bp1 import BP1Evaluator
@@ -244,3 +245,123 @@ class TestBP3Gate:
             _snv(), _ann("RPGR", ConsequenceType.INFRAME_DELETION, repeat=True, pos=200)
         )
         assert not r.triggered and "outside the VCEP BP3 region" in r.evidence
+
+
+# ---------------------------------------------------------------------------
+# ENIGMA BRCA1 / BRCA2 BP1_Strong: domain overlap of multi-residue in-frame
+# indels, p.Ter= (stop_retained_variant) and complex delins
+# (protein_altering_variant).
+# ---------------------------------------------------------------------------
+
+def _brca_cfg(tmp_path):
+    p = tmp_path / "disease_prevalence.tsv"
+    p.write_text(
+        _COLS
+        + "BRCA1\tapplicable\tbroad\t2-101;1391-1424;1650-1857\tStrong\tyes\tnot_applicable\t\n"
+        + "BRCA2\tapplicable\tbroad\t10-40;2481-3186\tStrong\tyes\tnot_applicable\t\n",
+        encoding="utf-8",
+    )
+    cfg = MagicMock()
+    cfg.disease_prevalence_tsv = p
+    return cfg
+
+
+def _brca_ann(gene, ctype, start, end=None, splice=0.0):
+    return AnnotationData(
+        gnomad=GnomADData(),
+        consequences=[ConsequenceInfo(
+            transcript_id="NM_1", gene_id="ENSG", gene_symbol=gene, consequence=ctype,
+            biotype="protein_coding", is_mane_select=True,
+            protein_position=start, protein_end=end if end is not None else start,
+        )],
+        repeat=RepeatMaskerRegion(in_repeat=False),
+        splice=SpliceScore(tool="spliceai", max_delta=splice),
+    )
+
+
+_D = ConsequenceType.INFRAME_DELETION
+_I = ConsequenceType.INFRAME_INSERTION
+
+
+@pytest.mark.parametrize("gene,ctype,start,end,fires", [
+    # BRCA1 domain edges (RING 2-101, coiled-coil 1391-1424, BRCT 1650-1857)
+    ("BRCA1", ConsequenceType.MISSENSE, 1, 1, True),
+    ("BRCA1", ConsequenceType.MISSENSE, 2, 2, False),
+    ("BRCA1", ConsequenceType.MISSENSE, 101, 101, False),
+    ("BRCA1", ConsequenceType.MISSENSE, 102, 102, True),
+    ("BRCA1", ConsequenceType.MISSENSE, 1390, 1390, True),
+    ("BRCA1", ConsequenceType.MISSENSE, 1391, 1391, False),
+    ("BRCA1", ConsequenceType.MISSENSE, 1424, 1424, False),
+    ("BRCA1", ConsequenceType.MISSENSE, 1425, 1425, True),
+    ("BRCA1", ConsequenceType.MISSENSE, 1649, 1649, True),
+    ("BRCA1", ConsequenceType.MISSENSE, 1650, 1650, False),
+    ("BRCA1", ConsequenceType.MISSENSE, 1857, 1857, False),
+    ("BRCA1", ConsequenceType.MISSENSE, 1858, 1858, True),
+    # multi-residue in-frame indels: any residue in a domain -> no BP1
+    ("BRCA1", _D, 1386, 1392, False),     # runs into the coiled-coil
+    ("BRCA1", _D, 1420, 1430, False),     # runs out of the coiled-coil
+    ("BRCA1", _D, 1380, 1390, True),
+    ("BRCA1", _D, 1640, 1650, False),
+    ("BRCA1", _I, 1390, 1391, False),     # insertion flanked by a domain residue
+    ("BRCA1", _I, 1388, 1389, True),
+    ("BRCA1", ConsequenceType.PROTEIN_ALTERING, 800, 802, True),   # complex delins
+    ("BRCA1", ConsequenceType.PROTEIN_ALTERING, 99, 103, False),
+    ("BRCA1", ConsequenceType.SYNONYMOUS, 1864, 1864, True),       # p.Ter1864=
+    # BRCA2 (PALB2 binding 10-40, DNA binding 2481-3186)
+    ("BRCA2", ConsequenceType.MISSENSE, 9, 9, True),
+    ("BRCA2", ConsequenceType.MISSENSE, 10, 10, False),
+    ("BRCA2", ConsequenceType.MISSENSE, 40, 40, False),
+    ("BRCA2", ConsequenceType.MISSENSE, 41, 41, True),
+    ("BRCA2", ConsequenceType.MISSENSE, 2480, 2480, True),
+    ("BRCA2", ConsequenceType.MISSENSE, 2481, 2481, False),
+    ("BRCA2", ConsequenceType.MISSENSE, 3186, 3186, False),
+    ("BRCA2", ConsequenceType.MISSENSE, 3187, 3187, True),
+    ("BRCA2", _D, 2475, 2482, False),
+    ("BRCA2", _D, 3185, 3190, False),
+    ("BRCA2", _D, 41, 45, True),
+    ("BRCA2", ConsequenceType.SYNONYMOUS, 3419, 3419, True),       # p.Ter3419=
+])
+def test_brca_bp1_domains(tmp_path, gene, ctype, start, end, fires):
+    r = BP1Evaluator(_brca_cfg(tmp_path)).evaluate(_snv(), _brca_ann(gene, ctype, start, end))
+    assert r.triggered is fires, r.evidence
+    if fires:
+        assert r.strength == CriterionStrength.STRONG
+
+
+def test_brca_bp1_splice_cutoff_inclusive(tmp_path):
+    ev = BP1Evaluator(_brca_cfg(tmp_path))
+    assert ev.evaluate(_snv(), _brca_ann("BRCA2", ConsequenceType.MISSENSE, 500,
+                                         splice=0.10)).triggered
+    assert not ev.evaluate(_snv(), _brca_ann("BRCA2", ConsequenceType.MISSENSE, 500,
+                                             splice=0.11)).triggered
+
+
+def test_vep_parse_protein_end_and_new_terms():
+    from acmg_classifier.local_db.vep_runner import _parse_transcript, _SEVERITY_INDEX
+    base = {"gene_symbol": "BRCA1", "transcript_id": "ENST1", "biotype": "protein_coding"}
+    c = _parse_transcript({**base, "consequence_terms": ["inframe_deletion"],
+                           "protein_start": 1386, "protein_end": 1392})
+    assert c.consequence == _D and (c.protein_position, c.protein_end) == (1386, 1392)
+    c = _parse_transcript({**base, "consequence_terms": ["missense_variant"],
+                           "protein_start": 50})
+    assert c.protein_end == 50
+    c = _parse_transcript({**base, "consequence_terms": ["stop_retained_variant"],
+                           "protein_start": 1864, "protein_end": 1864})
+    assert c.consequence == ConsequenceType.SYNONYMOUS
+    c = _parse_transcript({**base, "consequence_terms": ["inframe_deletion",
+                                                         "stop_retained_variant"]})
+    assert c.consequence == _D
+    c = _parse_transcript({**base, "consequence_terms": ["protein_altering_variant"]})
+    assert c.consequence == ConsequenceType.PROTEIN_ALTERING
+    # severity ranks of the existing types are unchanged by the aliases
+    assert (_SEVERITY_INDEX[ConsequenceType.MISSENSE]
+            < _SEVERITY_INDEX[ConsequenceType.SYNONYMOUS]
+            < _SEVERITY_INDEX[ConsequenceType.INFRAME_INSERTION])
+
+
+@pytest.mark.parametrize("start,end,in_dom", [
+    (1386, 1392, True), (1380, 1390, False), (1424, 1424, True), (1858, 1860, False),
+])
+def test_brca_bayesdel_domain_complements_bp1(start, end, in_dom):
+    from acmg_classifier.criteria.insilico_genes import _in_domain, _BRCA1_DOMAINS
+    assert _in_domain(start, _BRCA1_DOMAINS, end) is in_dom

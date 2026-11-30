@@ -56,7 +56,8 @@ _REQUIRES: dict[str, str] = {
 _BRCA1_DOMAINS = ((2, 101), (1391, 1424), (1650, 1857))
 _BRCA2_DOMAINS = ((10, 40), (2481, 3186))
 
-_INFRAME = (ConsequenceType.INFRAME_INSERTION, ConsequenceType.INFRAME_DELETION)
+_INFRAME = (ConsequenceType.INFRAME_INSERTION, ConsequenceType.INFRAME_DELETION,
+            ConsequenceType.PROTEIN_ALTERING)
 
 
 @dataclass(frozen=True)
@@ -72,14 +73,21 @@ class InSilicoScores:
     splice_max: Optional[float]  # max splice delta (SpliceAI/OpenSpliceAI) or None
     hgvs_c: Optional[str] = None  # transcript change (TP53 precomputed-code key)
     hgvs_p: Optional[str] = None  # protein change (TP53 fallback key)
+    protein_end: Optional[int] = None  # last residue of a multi-residue in-frame indel
 
 
 def _f(v: Optional[float]) -> str:
     return f"{v:.3f}" if v is not None else "NA"
 
 
-def _in_domain(pp: Optional[int], domains: tuple[tuple[int, int], ...]) -> bool:
-    return pp is not None and any(lo <= pp <= hi for lo, hi in domains)
+def _in_domain(pp: Optional[int], domains: tuple[tuple[int, int], ...],
+               end: Optional[int] = None) -> bool:
+    """Any residue pp..end inside a domain (the complement of BP1's
+    "outside a clinically important domain" for BRCA1/2)."""
+    if pp is None:
+        return False
+    last = end if end is not None and end >= pp else pp
+    return any(pp <= hi and lo <= last for lo, hi in domains)
 
 
 def _splice_impact(sc: InSilicoScores, thr: float) -> bool:
@@ -98,7 +106,7 @@ def _brca_pp3(sc: InSilicoScores, domains, cutoff: float) -> Outcome:
     # ENIGMA BayesDel PP3 is scoped to missense in a clinically-important domain.
     if sc.consequence != ConsequenceType.MISSENSE and sc.consequence not in _INFRAME:
         return None
-    if not _in_domain(sc.protein_position, domains):
+    if not _in_domain(sc.protein_position, domains, sc.protein_end):
         return (None, "BayesDel PP3 N/A (outside clinically-important domain)")
     if sc.bayesdel is None:
         return (None, "BayesDel PP3 not met (no BayesDel score)")
@@ -110,7 +118,7 @@ def _brca_pp3(sc: InSilicoScores, domains, cutoff: float) -> Outcome:
 def _brca_bp4(sc: InSilicoScores, domains, cutoff: float) -> Outcome:
     if sc.consequence != ConsequenceType.MISSENSE and sc.consequence not in _INFRAME:
         return None
-    if not _in_domain(sc.protein_position, domains):
+    if not _in_domain(sc.protein_position, domains, sc.protein_end):
         return (None, "BayesDel BP4 N/A (outside clinically-important domain)")
     if sc.bayesdel is None:
         return (None, "BayesDel BP4 not met (no BayesDel score)")
@@ -524,6 +532,7 @@ def build_scores(annotation, pc) -> InSilicoScores:
         splice_max=splice_max,
         hgvs_c=rc.hgvs_c,
         hgvs_p=rc.hgvs_p,
+        protein_end=getattr(rc, "protein_end", None),
     )
 
 

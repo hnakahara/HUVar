@@ -34,12 +34,14 @@ _TRUNCATING = (
     ConsequenceType.START_LOST,
     ConsequenceType.TRANSCRIPT_ABLATION,
 )
-# "broad" target (BRCA1/2): silent substitution, missense, or in-frame indel.
+# "broad" target (BRCA1/2): silent substitution (incl. p.Ter=, VEP
+# stop_retained_variant), missense, or in-frame insertion / deletion / delins.
 _BROAD = (
     ConsequenceType.SYNONYMOUS,
     ConsequenceType.MISSENSE,
     ConsequenceType.INFRAME_INSERTION,
     ConsequenceType.INFRAME_DELETION,
+    ConsequenceType.PROTEIN_ALTERING,
 )
 # SpliceAI max-delta ceiling for the BRCA "no splicing predicted" condition.
 _NO_SPLICE_MAX = 0.10
@@ -85,7 +87,8 @@ class BP1Evaluator(CriterionEvaluator):
         # 2. Region exclusion: BP1 does not apply inside the APC β-catenin repeat
         #    or a BRCA1/2 clinically-important functional domain.
         rc = annotation.rule_consequence  # VCEP regions: MANE Select numbering
-        if self._vcep.bp1_excluded(gene, rc.protein_position if rc else None):
+        if self._vcep.bp1_excluded(gene, rc.protein_position if rc else None,
+                                   rc.protein_end if rc else None):
             return CriteriaResult.not_met(
                 ACMGCriterion.BP1,
                 f"{gene}: in an excluded region / functional domain",

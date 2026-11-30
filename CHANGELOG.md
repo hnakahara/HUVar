@@ -355,6 +355,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **BRCA1 / BRCA2 BP1_Strong was applied to in-frame indels that reach into a clinically
+  important functional domain.** The domain test used only the first affected residue
+  (VEP `protein_start`), so e.g. a BRCA1 deletion of aa 1386-1392 (into the coiled-coil,
+  aa 1391-1424) or an insertion between aa 1390 and 1391 got BP1_Strong. The span
+  `protein_start`..`protein_end` (new `ConsequenceInfo.protein_end`) is now tested and
+  any overlap excludes BP1; the BayesDel PP3 / BP4 domain test for BRCA1/2 uses the same
+  span. BP1 also covers silent changes of the stop codon (VEP `stop_retained_variant`,
+  e.g. BRCA1 p.Ter1864=, now read as synonymous) and complex in-frame delins (VEP
+  `protein_altering_variant`, new `ConsequenceType.PROTEIN_ALTERING`), which were not
+  recognised before.
+
 - **Indels written with padding bases were not normalised, so they missed ClinVar,
   gnomAD and the SpliceAI scores.** All three are looked up by exact CHROM:POS:REF:ALT in
   their normalised (minimal, left-aligned) form, but VCF alleles were used as written.

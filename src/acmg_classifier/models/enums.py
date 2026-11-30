@@ -132,6 +132,9 @@ class ConsequenceType(str, Enum):
     SYNONYMOUS = "synonymous_variant"
     INFRAME_INSERTION = "inframe_insertion"
     INFRAME_DELETION = "inframe_deletion"
+    # In-frame change that is neither a plain insertion nor deletion (complex
+    # delins); VEP "protein_altering_variant".
+    PROTEIN_ALTERING = "protein_altering_variant"
     SPLICE_REGION = "splice_region_variant"
     INTRON = "intron_variant"
     FIVE_PRIME_UTR = "5_prime_UTR_variant"
