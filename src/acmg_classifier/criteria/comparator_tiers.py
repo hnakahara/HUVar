@@ -72,6 +72,21 @@ PM5_RULES: dict[str, TierRule] = {
     # add up to Moderate.
     "RPGR": TierRule(1.0, 0.001, ((S.MODERATE, 2.0), (S.SUPPORTING, 0.001)),
                      "X-linked IRD VCEP v1.0.0"),
+    # GN157 GFAP 1.0: Moderate "one different pathogenic or likely pathogenic
+    # variant has been identified" (LP counts like P; Moderate only).
+    "GFAP": TierRule(1.0, 1.0, ((S.MODERATE, 1.0),), "Leukodystrophy VCEP (GFAP) v1.0"),
+    # GN162 PAX6 1.0: Moderate "at least one variant ... curated pathogenic" or "at
+    # least two variants ... curated likely pathogenic"; Supporting "one variant
+    # ... curated likely pathogenic".
+    "PAX6": TierRule(2.0, 1.0, ((S.MODERATE, 2.0), (S.SUPPORTING, 1.0)),
+                     "OASD VCEP (PAX6) v1.0"),
+    # GN163 DDC 1.0: Moderate "pathogenic in at least 1 case" or "Likely pathogenic
+    # variant ... at the residue in >=2 cases"; Supporting "Likely pathogenic
+    # variant ... in only one case" (cases counted as distinct LP comparators).
+    "DDC": TierRule(2.0, 1.0, ((S.MODERATE, 2.0), (S.SUPPORTING, 1.0)), "DDC VCEP v1.0"),
+    # GN109 NF1 1.0: PM5 (Moderate) "a different missense change determined to be
+    # pathogenic"; PM5_Supporting "... determined to be likely pathogenic".
+    "NF1": TierRule(2.0, 1.0, ((S.MODERATE, 2.0), (S.SUPPORTING, 1.0)), "NF/SWN VCEP v1.0"),
 }
 # GN180/184-189 LGMD 2.0.0: Strong "2 pathogenic or 3 likely pathogenic variants
 # resulting in different amino acid changes at the same residue"; Moderate "1 P or
@@ -94,6 +109,11 @@ for _g in ("PTPN11", "SOS1", "SOS2", "RAF1", "KRAS", "NRAS", "HRAS", "MAP2K1", "
 _PS1_1P_2LP = ((S.STRONG, 2.0), (S.MODERATE, 1.0))
 PS1_RULES: dict[str, TierRule] = {
     "ACADVL": TierRule(2.0, 1.0, _PS1_1P_2LP, "ACADVL VCEP v2.1.0"),
+    # GFAP (GN157) PS1_Strong: "previously established pathogenic or Likely
+    # Pathogenic variant"; DDC (GN163) PS1_Strong: "previously established (likely)
+    # pathogenic variant" -> one P or LP comparator gives Strong.
+    "GFAP": TierRule(1.0, 1.0, ((S.STRONG, 1.0),), "Leukodystrophy VCEP (GFAP) v1.0"),
+    "DDC": TierRule(1.0, 1.0, ((S.STRONG, 1.0),), "DDC VCEP v1.0"),
     "F8": TierRule(2.0, 1.0, _PS1_1P_2LP, "CFD VCEP v2.0.0"),
     "F9": TierRule(2.0, 1.0, _PS1_1P_2LP, "CFD VCEP v2.1.0"),
 }

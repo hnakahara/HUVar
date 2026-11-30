@@ -106,11 +106,14 @@ def _triggered(results: list[CriteriaResult]) -> dict[str, list[str]]:
 #   RUNX1 (GN008) / DDX41 (GN159): "The variant can be classified as likely
 #     benign based on BS1 alone if there is no contradictory evidence
 #     supporting pathogenicity" -> any triggered pathogenic criterion blocks it.
+#   GFAP (GN157): combining rules list Likely benign "1 Strong (BS1)".
 _LB_ON_SINGLE_BS: dict[str, tuple[frozenset[str], bool]] = {
     "CDH1": (frozenset({"BS1", "BS2"}), False),
     "IDUA": (frozenset({"BS1"}), False),
     "RUNX1": (frozenset({"BS1"}), True),
     "DDX41": (frozenset({"BS1"}), True),
+    # GFAP (GN157) rules for combining criteria: Likely benign "1 Strong (BS1)".
+    "GFAP": (frozenset({"BS1"}), False),
 }
 
 

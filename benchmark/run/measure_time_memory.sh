@@ -23,7 +23,7 @@ for lim in $LIMITS; do
     pre=()
     [ "$lim" != none ] && pre=(systemd-run --user --scope --quiet -p "MemoryMax=$lim" -p MemorySwapMax=0)
     echo "== workers=$w memory=$lim"
-    "${pre[@]}" /usr/bin/time -v acmg-classify classify "$IN/erepo_hg38_may_2026.vcf" \
+    "${pre[@]}" /usr/bin/time -v acmg-classify classify "$IN/erepo_hg38_${SNAPSHOT:-nov_2026}.vcf" \
         -o "$OUT/erepo_hg38_w${w}_${lim}.tsv" --data-dir "$DATA" --workers "$w" --assembly GRCh38 \
         --insilico-tool revel --splice-tool spliceai --spliceai-dir "$SPLICEAI_DIR" \
         --supplement "$DATA/shared/erepo_manual_criteria_hg38.tsv" \

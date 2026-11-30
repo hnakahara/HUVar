@@ -131,6 +131,29 @@ def parse_regions(text: str) -> tuple[list[tuple[int, int]], list[int]]:
 # (the miner only mines single-gene specs). Every value is transcribed verbatim
 # from the cited ClinGen spec. (regions, residues).
 _CURATED: dict[tuple[str, str], tuple[list[tuple[int, int]], list[int]]] = {
+    # Specifications Released after the 2026-06-05 snapshot (cspec_api, Nov 2026):
+    #  * GFAP (GN157): "at or in between positions 59-88" (missense and in-frame
+    #    deletions/duplications; pm1._PM1_INDEL_GENES).
+    #  * PAX6 (GN162): "missense variant ... in the homeodomain (c.676 to c.841) or
+    #    paired domain (c.10 to c.427)" = codons 226-281 / 4-143 (MANE numbering).
+    #  * DNAH5 (GN134): PM1 at the ATP-binding residues; PM1_Supporting at the
+    #    conserved AAA-domain residues (missense only).
+    #  * DDC (GN163): Bisello et al. 2023 hotspots p.147-149, 192, 271, 303,
+    #    327-357 (the c.714+4A>T intronic founder hotspot is not representable).
+    ("GFAP", "Moderate"): ([(59, 88)], []),
+    ("PAX6", "Moderate"): ([(4, 143), (226, 281)], []),
+    ("DNAH5", "Moderate"): ([], [1980, 1981, 1983, 1984, 1985, 1986, 1987, 2005, 2028, 2030, 2031, 2032, 2033]),
+    ("DNAH5", "Supporting"): ([], [1988, 1991, 1992, 2022, 2026, 2034, 2035, 2042, 2044, 2048, 2068, 2084, 2085, 2087, 2094, 2109, 2262, 2268, 2293, 2303, 2314, 2355, 2590, 2660, 2719, 2961, 2968, 3034, 3103, 3125, 3576, 3581, 3587, 3605, 3623, 3644, 3648, 3664, 3705, 3727, 3735, 3761, 3765, 3768, 3785]),
+    ("DDC", "Moderate"): ([(147, 149), (327, 357)], [192, 271, 303]),
+    #  * NF1 (GN109, NM_000267.3 numbering; MANE Select NM_001042492.3 has 21
+    #    extra codons 1371-1391 [exon 23a], so isoform-1 codons > 1370 are +21):
+    #    PM1_Strong p.844-848, Met1149, Arg1276, Lys1423 (MANE 1444), Arg1809
+    #    (MANE 1830); PM1 (Moderate) missense in the central GRD 1235-1451 (MANE
+    #    1235-1370, 1392-1472) and the SPRED1-interaction domain 1170-1218 /
+    #    1510-1570 (MANE 1531-1591). In-frame indels: Strong at those residues /
+    #    domains, Moderate elsewhere (pm1._PM1_INDEL_GENEWIDE).
+    ("NF1", "Strong"): ([(844, 848)], [1149, 1276, 1444, 1830]),
+    ("NF1", "Moderate"): ([(1170, 1218), (1235, 1370), (1392, 1472), (1531, 1591)], []),
     # SCN1A/2A/3A/8A GN067-070 (Epilepsy Sodium Channel VCEP) — PM1_Moderate
     # applies ONLY to the Pathogenic Enriched Region residues listed in the VCEP's
     # external "PM1 Table" (PM1_Table_v2.20241205.xlsx), transcribed here as 16
@@ -420,6 +443,8 @@ def cancerhotspot_rows(path: str, sup_min: int = 2,
 _CURATED_NOT_APPLICABLE = {
     "CDH23", "COCH", "GJB2", "MYO15A", "MYO6", "MYO7A", "OTOF", "SLC26A4",
     "TECTA", "USH2A", "HBB",
+    # CEP290 (GN226), DDX41 (GN159): PM1 not applicable.
+    "CEP290", "DDX41",
 }
 
 

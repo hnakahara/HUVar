@@ -1,0 +1,892 @@
+Criteria Specification
+ClinGen Neurofibromatosis and Schwannomatosis Expert Panel Specifications to the ACMG/AMP
+Variant Interpretation Guidelines for NF1 Version 1.0
+Affiliation: Neurofibromatosis and Schwannomatosis VCEP
+Type: Tavtigian et.al., 2020 - Bayesian adaptation of Richards et.al., 2015
+Description : First Draft of NF1 Variant Rules
+Version : 1.0
+Released : 11/19/2026
+
+Contributors & Keywords
+Research Group: Neurofibromatosis and
+Schwannomatosis VCEP
+
+Rights Holder: The Clinical Genome Resource
+(ClinGen)
+
+Rules for NF1
+Gene: NF1 (HGNC:7765) 
+Transcripts:
+NM_000267.3
+
+HGNC Name: neurofibromin 1
+Disease:
+neurofibromatosis type 1
+(MONDO:0018975)  Mode
+of Inheritance: Autosomal
+dominant inheritance
+
+Criteria & Strength Specifications
+
+PVS1
+Original ACMG
+Summary
+Null variant (nonsense, frameshift, canonical +/−1 or 2 splice sites, initiation codon,
+single or multi-exon deletion) in a gene where loss of function (LOF) is a known
+mechanism of disease.
+Caveats:
+• Beware of genes where LOF is not a known disease mechanism (e.g. GFAP, MYH7).
+• Use caution interpreting LOF variants at the extreme 3’ end of a gene.
+• Use caution with splice variants that are predicted to lead to exon skipping but leave
+the remainder of the protein intact.
+• Use caution in the presence of multiple transcripts.
+VCEP
+Both NF1 isoforms (isoform 1: NM_00267.3; isoform 2: NM_001042492.3)
+Specifications:have been shown to have clinical relevance. Isoform 2 represents the
+longest reading frame and includes 58 exons in its exon numbering. These
+
+58 exons include the alternatively spliced exon 31 [legacy numbering:
+23a], which is not included in the shorter isoform 1. While exon 31 [23a]
+can be important in the regulation of RAS and cAMP, no NF1 patients have
+been described as having pathogenic variants on exon 31 [23a]. As a
+result, the NF-SWN VCEP suggests using isoform 1 for nucleotide
+annotation and exon numbering.
+Note that approximately 2.5% of NF1 patients harbor deep intronic
+variants that have been detected by combined DNA and RNA
+analysis. A few of them only affect isoform 2 (Koczkowska et al. 2023,
+PMID: 37186028). While their position on gDNA can be annotated using
+isoform 1, isoform 2 must be used to annotate the splice effect of these
+variants. Moreover, it is highly recommended that all published deep
+intronic regions are checked to exclude the presence of known pathogenic
+variants in these regions.
+The PS3 code has been incorporated into PVS1 to reflect prediction vs.
+observation of splicing evidence. PS3 has been renamed PVS1_RNA to
+reflect this.
+• For splicing variants, use PVS1_RNA if there is RNA sequencing evidence
+demonstrating abnormal splice products at a percentage >10% over
+background level and consider downgrading PVS_RNA strength where this
+is evidence of strong leakiness (ie only a small portion of transcripts from
+the mutant allele is aberrantly spliced). If the observed effect at RNA
+analysis is different from PVS1_predicted effect, use PVS1_RNA score.
+• Evidence of abnormal splicing should pereferentially be shown in mRNA
+extracted from patient-derived cells (preferentially performed in the
+presence of NMD inhibitor), or by inserting the mutant genomic DNA into
+plasmid vectors and expressing these in human or other mammalian host
+cells.
+• Wherever possible, use well tested primers (as described in e.g. PMID:
+10862084, PMID: 19920235, PMID: 16283621, Messiaen and Wimmer
+(2012) In Cunha and Geller (Eds), Advances in Neurofinromatosis
+Research. New York, NY: Nova Science Publishers, Inc.) for direct cDNA
+Sanger sequencing. When designing specific primers for direct cDNA
+Sanger sequencing, make sure they are comprehensive to capture
+possible multi-exon splice abnormalities.
+• Method of quantification
+- sequencing or capillary electrophoresis results should be used while
+estimation by gel band density should not be used
+-SNP analysis is the most preferred method when exonic SNPs and their
+relative presence in aberrant and WT transcripts is informative
+• Quantification:
+
+In studies performed on mRNA extracted from patient-derived cells,
+ensure the alteration has not been detected in at least 10 controls and is
+identified by Sanger sequencing or by RNAseq where the altered
+transcript should be present in > 10% of reads (NGS; equivalent peak
+height by Sanger sequencing) in non-mosaic patients.
+If multiple aberrant transcripts are observed in the RNA assay, the most
+predominant transcript will be considered for scoring the effect at the
+mRNA level if the transcript is expressed at least 20% higher than other
+abnormal transcript(s). If the difference of expression levels between
+aberrant transcripts is < 20%, the transcript with the most deleterious
+effect will be considered for scoring the effect at the mRNA level
+• Specific guidance on the use of RNA evidence in variant assessment is
+not a gene-specific consideration for NF1 at this time, therefore discretion
+is left to assessors until further guidance is provided for this general
+concept from the Sequence Variant Interpretation group.
+
+Very Strong
+PVS1_Predicted:
+1. Any variant (including out-of-frame deletions or exon skipping due to canonical +/- 1
+or 2 splice site variants, nonsense, or frameshift variants not elsewhere excluded in
+the ruleset) expected to result in nonsense mediated decay of biologically relevant
+transcript. Most terminal nucleotide expected to result in NMD is c.8264T
+(NM_00267.3 numbering) [00](#PMID_ 30192042)
+2. Any variant (including deletions and canonical +/- 1, 2 splice site variants) expected
+to result in in-frame loss of an exon critical to protein function (Exons 2, 3, 9-14, 20,
+21, 23-25, 28, 31, 33-35, 40, 45, 46, and 48), using transcript NM_00267.3) [00]
+(#PMID_ 35433111)
+3. Full gene deletion
+4. Duplication ≥1 exon in size, proven in tandem [00](#PMID_ 30054569) [00](#PMID_
+25640679)
+5. Variants impacting the initiation codon
+PVS1_RNA:
+1. RNA-based assay demonstrates an aberrant transcript that disrupts the reading
+frame and is predicted to undergo NMD – introduction of premature stop codon
+upstream of c.8264T. (NM_00267.3 numbering).
+2. RNA assay demonstrates skipping of an exon critical to protein function (Exons 2, 3,
+9-14, 20, 21, 23-25, 28, 31, 33-35, 40, 45, 46, 48, using transcript NM_00267.3) [ ]
+(#PMID_ 35433111)
+Default
+Point
+Value:
+
+8
+
+Modification Strength
+Type:
+
+Strong
+PVS1_Predicted: Duplication ≥1 exon in size, presumed in tandem
+PVS1_RNA: RNA assay demonstrates abnormal in-frame splicing removing a single
+amino acid to <1 exon and affecting any region critical to protein function (any region
+except exons 17 or 51).
+Default
+4
+Point
+Value:
+Modification Strength
+Type:
+
+Moderate
+PVS1_Predicted:
+1. +/- 1 or 2 splice site variants affecting exons 17, 51, or 57 (NM_00267.3)
+2. A single to multi exon out-of-frame deletion in exon 57 or in-frame deletion affecting
+exons 17 or 51. Most terminal nucleotide expected to result in c.8264T (NM_00267.3
+numbering)
+3. Nonsense or frameshift variants not expected to undergo NMD. Most terminal
+nucleotide expected to result in c.8264T (NM_00267.3 numbering)
+PVS1_RNA:
+1. RNA-based assay demonstrates exon skipping that preserves the reading frame
+((Exons 2, 3, 9-14, 20, 21, 23-25, 28, 31, 33-35, 40, 45, 46, 48) – introduction of
+premature stop codon downstream of c.8264T.
+2. RNA assay demonstrates abnormal in-frame splicing removing a single amino acid to
+<1 exon for any additional regions of NF1 except the regions noted within the strong
+category (GRD (codons 1235-1451) or; SPRED1-NF1 interaction domain
+(codons1170-1218; 1510-1570)) and region/exon not previously associated with P/LP
+variants.
+3. Aberrant transcripts affecting exon 57 only (NM_000267.3).
+Default
+2
+Point
+Value:
+Modification Strength
+Type:
+
+PS1
+Original ACMG
+Summary
+
+Same amino acid change as a previously established pathogenic variant regardless of
+nucleotide change.
+Example: Val->Leu caused by either G>C or G>T in the same codon.
+Caveat: Beware of changes that impact splicing rather than at the amino acid/protein
+level.
+
+Strong
+Same amino acid change as a previously established pathogenic variant regardless of
+nucleotide change. Example: Val->Leu caused by either G>C or G>T in the same codon.
+Caveat: Beware of changes that impact splicing rather than at the amino acid/protein
+level.
+Default
+4
+Point
+Value:
+Modification No change
+Type:
+
+PS2
+Original ACMG
+Summary
+De novo (both maternity and paternity confirmed) in a patient with the disease and no
+family history.
+Note: Confirmation of paternity only is insufficient. Egg donation, surrogate motherhood,
+errors in embryo transfer, etc. can contribute to non-maternity.
+VCEP
+Use Table 1 and Table 2 to tally points across phenotype-positive
+Specifications:individuals with a de novo germline variant. De novo status is considered
+confirmed if an individual is mosaic for the variant or if maternity and
+paternity have been genetically confirmed (e.g., trio WES, fingerprinting).
+De novo status is assumed if the presumed parents of an individual with a
+heterozygous variant test negative for the variant, but maternity and
+paternity have not been genetically confirmed.
+
+Very Strong
+≥ 4 points
+Default
+8
+Point
+Value:
+Modification Strength
+Type:
+
+Strong
+
+2 – 3.75 points
+Default
+4
+Point
+Value:
+Modification Strength
+Type:
+
+Moderate
+1 – 1.75 points
+Default
+2
+Point
+Value:
+Modification Strength
+Type:
+
+Supporting
+0.5 – 0.75 points
+Default
+1
+Point
+Value:
+Modification Strength
+Type:
+
+PS3
+Original ACMG
+Summary
+Well-established in vitro or in vivo functional studies supportive of a damaging effect on
+the gene or gene product.
+Note: Functional studies that have been validated and shown to be reproducible and
+robust in a clinical diagnostic laboratory setting are considered the most well-established.
+
+Not Applicable
+Comments:
+As there are no additional functional studies that have been wellestablished for NF1 outside of RNA assays, this code will not be used.
+
+PS4
+Original ACMG
+Summary
+The prevalence of the variant in affected individuals is significantly increased compared to
+the prevalence in controls.
+Note 1: Relative risk (RR) or odds ratio (OR), as obtained from case-control studies, is
+
+>5.0 and the confidence interval around the estimate of RR or OR does not include 1.0.
+See manuscript for detailed guidance.
+Note 2: In instances of very rare variants where case-control studies may not reach
+statistical significance, the prior observation of the variant in multiple unrelated patients
+with the same phenotype, and its absence in controls, may be used as moderate level of
+evidence.
+VCEP
+Sum points from unrelated probands. Apply 0.5 points to each proband
+Specifications:with a moderately-specific phenotype, and 1 point to each proband with a
+highly-specific phenotype (see Table 1).
+•If an individual is noted to meet NIH criteria in publication
+without phenotypic features provided, full points should be applied.
+•If an individual is noted to meet NIH criteria in internal data
+without phenotypic features provided, half points should be applied.
+Do not apply PS4 at any strength if BA1 or BS1 is met.
+
+Very Strong
+≥ 16 points
+Default
+8
+Point
+Value:
+Modification Disease-specific,Strength
+Type:
+
+Strong
+4 – 15.5 points
+Default
+4
+Point
+Value:
+Modification Disease-specific,Strength
+Type:
+
+Moderate
+2 – 3.5 points
+Default
+2
+Point
+Value:
+Modification Disease-specific,Strength
+Type:
+
+Supporting
+1-1.5 points
+
+Default
+1
+Point
+Value:
+Modification Disease-specific,Strength
+Type:
+
+PM1
+Original ACMG
+Summary
+Located in a mutational hot spot and/or critical and well-established functional domain
+(e.g. active site of an enzyme) without benign variation.
+VCEP
+PVS1_observed_strong is used, PM1 cannot be applied
+Specifications:
+
+Strong
+• Residues with high genotype-phenotype correlation.
+•Any missense variants or In-frame deletion / insertion between a single amino acid to
+<1 exon affecting:
+p.844-848 (PMID 29290338 )
+p.Met1149 (PMID 31595648)
+p.Arg1276 (PMID 31595648)
+p.Lys1423 (PMID 31595648)
+p.Arg1809 (PMID 26178382 )
+•In-frame deletion /insertion between a single amino acid to <1 exon in central GRD
+(1235-1451 aa); SPRED1-NF1 interaction domain (1170-1218; 1510-1570aa)
+Default
+4
+Point
+Value:
+Modification Disease-specific,Strength
+Type:
+
+Moderate
+•Any missense variants located in central GRD domain (codons 1235-1451); or SPRED1NF1 interaction domain (codons 1170-1218; 1510-1570)
+•In-frame deletion /insertion affecting a single amino acid to <1 exon located outside the
+central GRD domain or SPRED1-NF1 interaction domain.
+Default
+Point
+Value:
+
+2
+
+Modification Disease-specific,Strength
+Type:
+
+PM2
+Original ACMG
+Summary
+Absent from controls (or at extremely low frequency if recessive) in Exome Sequencing
+Project, 1000 Genomes or Exome Aggregation Consortium.
+Caveat: Population data for indels may be poorly called by next generation sequencing.
+VCEP
+This code may be applied when at least 50,000 alleles are
+Specifications:present. Precautions should be taken for individuals from
+ethnicities that are underrepresented in gnomAD. Must include
+the lower limits of controls needed to apply this code based on
+the ClinGen recommendations.
+
+Supporting
+Absent from controls in the most recent version of gnomAD. Caveat: Population data
+for indels may be poorly called by next generation sequencing.
+Default
+1
+Point
+Value:
+Modification General recommendation,Strength
+Type:
+
+PM3
+Original ACMG
+Summary
+For recessive disorders, detected in trans with a pathogenic variant
+Note: This requires testing of parents (or offspring) to determine phase.
+
+Not Applicable
+Comments:
+The NF1 gene in association with neurofibromatosis type 1 is an
+autosomal dominant disorder.
+
+PM4
+Original ACMG
+Summary
+Protein length changes due to in-frame deletions/insertions in a non-repeat region or stoploss variants.
+
+Not Applicable
+Comments:
+This rule has been combined with PM1 and is not applicable for
+neurofibromatosis type 1
+
+PM5
+Original ACMG
+Summary
+Novel missense change at an amino acid residue where a different missense change
+determined to be pathogenic has been seen before.
+Example: Arg156His is pathogenic; now you observe Arg156Cys.
+Caveat: Beware of changes that impact splicing rather than at the amino acid/protein
+level.
+
+Moderate
+Novel missense change at an amino acid residue where a different missense change
+determined to be pathogenic has been seen before. Example: Arg156His is pathogenic;
+now you observe Arg156Cys. Caveat: Beware of changes that impact splicing rather than
+at the amino acid/protein level.
+Default
+2
+Point
+Value:
+Modification No change
+Type:
+
+Supporting
+Novel missense change at an amino acid residue where a different missense change
+determined to be likely pathogenic has been seen before. Example: Arg156His is
+pathogenic; now you observe Arg156Cys. Caveat: Beware of changes that impact splicing
+rather than at the amino acid/protein level.
+Default
+1
+Point
+Value:
+Modification Strength
+Type:
+
+PM6
+Original ACMG
+Summary
+Assumed de novo, but without confirmation of paternity and maternity.
+
+Not Applicable
+
+Comments:
+
+Using PS2 to incorporate both confirmed and assumed de novo cases.
+
+PP1
+Original ACMG
+Summary
+Co-segregation with disease in multiple affected family members in a gene definitively
+known to cause the disease.
+Note: May be used as stronger evidence with increasing segregation data.
+VCEP
+Meioses should be counted between phenotype-positive (high-specificity,
+Specifications:see Table 1) relatives. Due to complete penetrance of NF1, meioses
+CANNOT be counted if a linking relative is unaffected. However, meioses
+may be counted through an un-phenotyped linking relative or obligate
+carrier.
+
+Strong
+≥7 meioses across ≥2 families
+Default
+4
+Point
+Value:
+Modification Disease-specific,Strength
+Type:
+
+Moderate
+5-6 meioses across ≥1 family
+Default
+2
+Point
+Value:
+Modification Disease-specific,Strength
+Type:
+
+Supporting
+3-4 meioses across ≥1 family
+Default
+1
+Point
+Value:
+Modification Disease-specific,Strength
+Type:
+
+PP2
+
+Original ACMG
+Summary
+Missense variant in a gene that has a low rate of benign missense variation and where
+missense variants are a common mechanism of disease.
+
+Not Applicable
+Comments:
+This cannot be applied for the whole gene, The NF1 gene c-terminus is
+less conserved and allows for more variability.
+
+PP3
+Original ACMG
+Summary
+Multiple lines of computational evidence support a deleterious effect on the gene or gene
+product (conservation, evolutionary, splicing impact, etc.).
+Caveat: As many in silico algorithms use the same or very similar input for their
+predictions, each algorithm should not be counted as an independent criterion. PP3 can
+be used only once in any evaluation of a variant.
+VCEP
+PP3 cannot be applied in combination with PVS1.
+Specifications:
+
+Supporting
+For splice predictions use Splice AI with the following parameters:
+Δscore Donor (or Acceptor) Gain ≥0.4 and Δscore Donor (or Acceptor) Loss ≥0.4 [00]
+(#PMID_30661751)
+OR
+any one of Δscores ≥0.6
+For missense variants use REVEL scores with a cut off limit of ≥0.641 to apply PP3.
+Default
+1
+Point
+Value:
+Modification Clarification,Disease-specific
+Type:
+
+PP4
+Original ACMG
+Summary
+Patient’s phenotype or family history is highly specific for a disease with a single genetic
+etiology.
+
+VCEP
+Do not include other tumor types that may be seen in individuals with
+Specifications:NF1, due to high rates of NF1 somatic variants in sporadic tumors/cancers.
+Do not apply if additional NF1 somatic variants are detected besides the
+first and second hit, as this could be evidence of sporadic tumorigenesis.
+
+Supporting
+Two independent neurofibromas or café au lait spots in a single individual share a
+common first-hit variant in NF1 (or for which there is a first-hit variant in unaffected tissue
+such as lymphocytes), and each neurofibroma or café au lait has a unique, loss-of-function
+second hit (somatic) variant in NF1.
+Default
+1
+Point
+Value:
+Modification Clarification,Disease-specific
+Type:
+
+PP5
+Original ACMG
+Summary
+Reputable source recently reports variant as pathogenic, but the evidence is not available
+to the laboratory to perform an independent evaluation.
+
+Not Applicable
+This criterion is not for use as recommended by the ClinGen Sequence Variant
+Interpretation VCEP Review Committee.
+
+PubMed : 29543229 
+
+BA1
+Original ACMG
+Summary
+Allele frequency is above 5% in Exome Sequencing Project, 1000 Genomes or Exome
+Aggregation Consortium.
+VCEP
+This frequency threshold represents a 10x higher frequency than BS1.
+Specifications:
+
+Stand Alone
+An allele frequency greater than 0.0002.
+Default
+Point
+Value:
+
+Not Applicable
+
+Modification Disease-specific
+Type:
+
+BS1
+Original ACMG
+Summary
+Allele frequency is greater than expected for disorder.
+VCEP
+A Maximum Credible Allele Frequency threshold of 0.00002 was
+Specifications:determined for NF1, using the https://cardiodb.org/allelefrequencyapp/
+website.
+
+Strong
+Allele frequency is greater than 0.00002.
+Default
+-4
+Point
+Value:
+Modification Disease-specific
+Type:
+
+BS2
+Original ACMG
+Summary
+Observed in a healthy adult individual for a recessive (homozygous), dominant
+(heterozygous), or X-linked (hemizygous) disorder, with full penetrance expected at an
+early age.
+VCEP
+Instructions: To determine strength, apply points according to the system
+Specifications:below:
+Unaffected adults, heterozygous:
+10 points for each well-phenotyped, healthy individual without
+features of NF1.
+1 point for each individual without reported features of NF1 on
+laboratory test requisition form and not specifically tested on a
+neurofibromatosis panel.
+Unaffected adults, homozygous:
+20 points for each healthy or NF1-unaffected individual with
+parental confirmation of variants.
+10 points for each healthy or NF1-unaffected individual without
+parental confirmation of variants.
+Caveats:
+
+Do not apply points in cases where there is suspicion of clonal
+hematopoiesis.
+Do not apply BS2 homozygosity points if PS4 or PP4 are applied
+at any strength.
+Do not apply points for cases found in gnomAD.
+Do not exceed BS2_Moderate if BS1 is applied.
+
+Strong
+20 points
+Default
+-4
+Point
+Value:
+Modification Disease-specific
+Type:
+
+Moderate
+10 points
+Default
+-2
+Point
+Value:
+Modification Strength
+Type:
+
+Supporting
+5 points
+Default
+-1
+Point
+Value:
+Modification Strength
+Type:
+
+BS3
+Original ACMG
+Summary
+Well-established in vitro or in vivo functional studies show no damaging effect on protein
+function or splicing.
+
+Not Applicable
+
+BS4
+
+Original ACMG
+Summary
+Lack of segregation in affected members of a family.
+Caveat: The presence of phenocopies for common phenotypes (i.e. cancer, epilepsy) can
+mimic lack of segregation among affected individuals. Also, families may have more than
+one pathogenic variant contributing to an autosomal dominant disorder, further
+confounding an apparent lack of segregation.
+VCEP
+BS4 applies to genotype-negative, phenotype-positive individuals.
+Specifications:Genotype-positive, phenotype-negative individuals do not apply to BS4
+but may be considered for BS2. Non-segregation of a variant between two
+siblings does not qualify for BS4 due to the potential for de novo events in
+NF1 or non-paternity. Criteria must be met based on clinical criteria alone.
+A heterozygous NF1 variant nor familial segregation cannot be used to
+meet criteria.
+
+Strong
+Non-segregation of a variant between a parent and child both meeting NF1 clinical
+criteria.
+Default
+-4
+Point
+Value:
+Modification Clarification,Disease-specific
+Type:
+
+BP1
+Original ACMG
+Summary
+Missense variant in a gene for which primarily truncating variants are known to cause
+disease.
+
+Not Applicable
+Comments:
+This rule is not applicable for neurofibromatosis type 1
+
+BP2
+Original ACMG
+Summary
+Observed in trans with a pathogenic variant for a fully penetrant dominant gene/disorder
+or observed in cis with a pathogenic variant in any inheritance pattern.
+
+VCEP
+Note that in children, a seemingly germline pathogenic variant found in
+Specifications:blood DNA may represent a second hit mutation in juvenile
+myelomonocytic leukemia (JMML) cells; therefore, in children, JMML should
+be excluded when using BP2” [00](#PMID_ 25640679) [00](#PMID_
+30504325)
+BP2 applies: 2 germline variants with a germline variant confirmed in
+trans with a pathogenic germline variant.
+BP2 does not apply: 2 germline variants with one germline variant
+confirmed in cis with a (likely) pathogenic germline variant.
+BP2 is not applicable: 1 germline variant and 1 somatic variant, where at
+least one of the observed variants has been confirmed as pathogenic or
+likely pathogenic using the VCEP rules. BP2 is not applicable for the
+unknown variant.
+
+Supporting
+Observed in trans with a germline variant that would be classified as pathogenic or
+likely pathogenic by the VCEP rules in an adult individual. If phase is unknown, BP2
+can be applied if seen in 3 unrelated probands with different pathogenic or likely
+pathogenic variants by the VCEP rules.
+Default
+-1
+Point
+Value:
+Modification Disease-specific
+Type:
+
+BP3
+Original ACMG
+Summary
+In frame-deletions/insertions in a repetitive region without a known function.
+
+Not Applicable
+Comments:
+Not applicable for NF1
+
+BP4
+Original ACMG
+Summary
+Multiple lines of computational evidence suggest no impact on gene or gene product
+(conservation, evolutionary, splicing impact, etc)
+Caveat: As many in silico algorithms use the same or very similar input for their
+predictions, each algorithm cannot be counted as an independent criterion. BP4 can be
+used only once in any evaluation of a variant.
+
+VCEP
+SpliceAI is the preferred method of choice when analyzing splice
+Specifications:prediction with use of an upper cutoff of 0.18 for both synonymous and
+deep intronic variants.
+
+Supporting
+For Splice AI prediction algorithims and parameters:
+Benign: No Δscore ≥0.18
+For missense variants use REVEL scores with a cut off limit of ≤0.248 to apply BP4.
+Default
+-1
+Point
+Value:
+Modification Clarification,Disease-specific
+Type:
+
+BP5
+Original ACMG
+Summary
+Variant found in a case with an alternate molecular basis for disease.
+VCEP
+Variant found in an individual with a moderate- or high-specificity
+Specifications:phenotype that can be reasonably explained by another molecularly
+confirmed diagnosis. Probands with phenotypes not fully explained by the
+alternate diagnosis (e.g., multiple neurofibromas in an individual with a
+P/LP SPRED1 variant) should not count toward BP5. Probands contributing
+to BP5 should not contribute to PS4 or PS2/PM6.
+
+Supporting
+Variant found in a case with an alternate molecular basis for disease.
+Default
+-1
+Point
+Value:
+Modification Clarification
+Type:
+
+BP6
+Original ACMG
+Summary
+Reputable source recently reports variant as benign, but the evidence is not available to
+the laboratory to perform an independent evaluation.
+
+Not Applicable
+This criterion is not for use as recommended by the ClinGen Sequence Variant
+Interpretation VCEP Review Committee.
+
+PubMed : 29543229 
+
+BP7
+Original ACMG
+Summary
+A synonymous variant for which splicing prediction algorithms predict no impact to the
+splice consensus sequence nor the creation of a new splice site AND the nucleotide is not
+highly conserved.
+VCEP
+Specifications:
+
+BP7: Synonymous and deep intronic
+Can be used for deep intronic variants beyond (but not
+including) +7 (donor) and -21 (acceptor)
+May also apply BP4 to achieve Likely Benign
+Is not considered a conflicting piece of evidence against a body
+of evidence supporting a pathogenic splice defect
+BP7 _Variable(RNA): RNA functional studies
+Lack of aberrant splice defect: Please see PVS1(RNA) section
+(above) for guidance on baseline weights and modifications of
+weight based on quality for RNA assays
+
+NOTE: BP4 splice predictions may not be used in conjunction with
+BP7_Variable(RNA).
+
+Strong
+Can be considered for BP7_(RNA) with curator discretion of quality.
+Default
+-4
+Point
+Value:
+Modification Strength
+Type:
+
+Moderate
+Can be considered for BP7_(RNA) with curator discretion of quality.
+Default
+-2
+Point
+Value:
+Modification Strength
+Type:
+
+Supporting
+
+Can be considered for BP7_(RNA) with curator discretion of quality; Use for synonymous
+and deep intronic variants defined as further than (but not including) +7 and further than
+(but not including) -21 at donor and acceptor sites, respectively.
+Default
+-1
+Point
+Value:
+Modification Clarification,Disease-specific
+Type:
+
+Point Based Variant Classification Categories
+Category
+
+Point
+Ranges
+
+Pathogenic
+
+10
+
+Likely
+Pathogenic
+
+6-9
+
+Uncertain
+Significance
+
+0-5
+
+Likely Benign
+
+-6 - -1
+
+Benign
+
+-7
+
+Additional Notes :
+
+Files & Images
+Table 3: PVS1 Decision Tree: 
+Table 2. PS2/PM6 points application : PS2/PM6 points application 
+Table 5. Bayesian Point System: 
+Table 1: NF1 Phenotypes by specificity: 
+
+

@@ -7,7 +7,7 @@ def test_lookup_known_erepo_variant():
     assert rec is not None
     assert rec["assertion"] == "Pathogenic"
     assert rec["expert_panel"] and rec["erepo_url"].startswith("https://erepo")
-    assert rec["snapshot"] == "2026-05-28"
+    assert rec["snapshot"] == "2026-11-30"
     # chrom prefix does not matter
     assert lookup("GRCh38", "10", 110964362, "A", "G") == rec
 

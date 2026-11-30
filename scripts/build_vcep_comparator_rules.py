@@ -58,6 +58,21 @@ _PROTEIN_RE = re.compile(r"protein level|not due to aberrant splicing|not a pred
                          re.IGNORECASE)
 
 
+_MANUAL = [
+    ('CEP290', 'PS1', '', '0', '0', 'Must have one comparison variant that reaches a Pathogenic classification using this rule specification.'),
+    ('CEP290', 'PM5', '', '0', '0', 'Must have one comparison variant that reaches a Pathogenic classification using this rule specification.'),
+    ('DDC', 'PS1', 'PS1', '0', '0', 'Same amino acid change as a previously established (likely) pathogenic variant must reach a classification of LP without PS1 using these DDC specifications.'),
+    ('DDC', 'PM5', 'PM5', '0', '0', 'determined to be pathogenic ... as determined by the DDC VCEP or curated using these DDC specifications in the absence of applying PM5 for that variant'),
+    ('DDX41', 'PS1', '', '0', '0', 'The previously established pathogenic variant must be reviewed by the MM-VCEP and asserted pathogenic/likely pathogenic before this rule can be applied.'),
+    ('DDX41', 'PM5', '', '0', '0', 'The previously established pathogenic variant must be reviewed by the MM-VCEP and asserted pathogenic/likely pathogenic before this rule can be applied.'),
+    ('DNAH5', 'PS1', '', '0', '0', "has reached a pathogenic classification using the ClinGen Motile Ciliopathy VCEP's rule specifications (not just a previous classification in ClinVar)."),
+    ('DNAH5', 'PM5', 'PM5', '0', '0', "a comparison missense variant at the same residue that has reached a pathogenic classification by this VCEP's rule specifications without using PM5."),
+    ('GFAP', 'PS1', '', '0', '0', 'Previously established variant must be established as pathogenic or likely pathogenic per criteria established by this VCEP.'),
+    ('PAX6', 'PS1', '', '0', '0', "the same amino acid substitution as a variant classified pathogenic by the OASD VCEP's guidelines"),
+    ('PAX6', 'PM5', '', '0', '0', 'at least one variant at an amino acid residue previously curated pathogenic by the OASD VCEP'),
+]
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--cspec", type=Path,
@@ -87,6 +102,12 @@ def main() -> None:
                     r["protein_level"] = "1"
                 if ponly == "1":
                     r["pathogenic_only"] = "1"
+    # Specifications Released after the 2026-06-05 snapshot (cspec_api, Nov 2026)
+    # are not in cspec_summary.json; their PS1 / PM5 comparator wording:
+    for g, crit, excl, prot, ponly, text in _MANUAL:
+        rows[(g, crit)] = dict(gene=g, criterion=crit, comparator="vcep",
+                               exclude_codes=set(filter(None, excl.split(","))),
+                               protein_level=prot, pathogenic_only=ponly, source_text=text)
     with a.out.open("w", encoding="utf-8") as fh:
         fh.write("gene\tcriterion\tcomparator\texclude_codes\tprotein_level\tpathogenic_only\tsource_text\n")
         for (g, crit) in sorted(rows):

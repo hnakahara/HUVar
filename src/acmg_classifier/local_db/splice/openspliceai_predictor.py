@@ -260,11 +260,14 @@ def _parse_output_vcf(path: Path) -> dict[str, SpliceScore]:
             chrom, pos, ref, alt = fields[0], fields[1], fields[3], fields[4]
             key = f"{chrom}:{pos}:{ref}:{alt}"
             max_delta = _extract_max_delta(fields[7])
+            gain, loss = _extract_gain_loss(fields[7])
             scores[key] = SpliceScore(
                 tool="openspliceai",
                 is_available=True,
                 max_delta=max_delta,
                 raw_score=max_delta,
+                gain_max=gain,
+                loss_max=loss,
             )
     return scores
 
@@ -293,3 +296,25 @@ def _extract_max_delta(info: str) -> Optional[float]:
                     best = val
         return best
     return None
+
+
+def _extract_gain_loss(info: str) -> tuple[Optional[float], Optional[float]]:
+    """(max gain delta, max loss delta) over all OpenSpliceAI entries: gain =
+    DS_AG / DS_DG, loss = DS_AL / DS_DL. Taken from the same entry (transcript)
+    that has the largest gain + loss pair, so the two values describe one
+    splicing event set rather than mixing transcripts."""
+    for token in info.split(";"):
+        if not token.startswith("OpenSpliceAI="):
+            continue
+        best: tuple[Optional[float], Optional[float]] = (None, None)
+        for entry in token[len("OpenSpliceAI="):].split(","):
+            parts = entry.split("|")
+            try:
+                ag, al, dg, dl = (float(parts[i]) for i in (2, 3, 4, 5))
+            except (ValueError, IndexError):
+                continue
+            pair = (max(ag, dg), max(al, dl))
+            if best[0] is None or min(pair) > min(best):  # type: ignore[arg-type]
+                best = pair
+        return best
+    return None, None

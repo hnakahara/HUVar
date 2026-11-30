@@ -13,10 +13,10 @@
     "@type": "AssertionMethod",
     "url": "https://cspec.genome.network/cspec/SequenceVariantInterpretation/id/1809149589"
   },
-  "cspecStatus": "Pilot Rules In Prep",
-  "currentStatus": "Pilot Rules In Prep",
+  "cspecStatus": "Pilot Rules Submitted",
+  "currentStatus": "Pilot Rules Submitted",
   "label": "ClinGen X-linked Inherited Retinal Disease  Expert Panel Specifications to the ACMG/AMP Variant Interpretation Guidelines for RP2 Version 1.0",
-  "lastUpdated": "2026-10-15T20:05:59.767Z",
+  "lastUpdated": "2026-11-28T23:53:38.698Z",
   "ruleSets": [
     {
       "@id": "https://cspec.genome.network/cspec/api/RuleSet/id/1809149598",

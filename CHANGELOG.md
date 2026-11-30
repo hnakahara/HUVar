@@ -9,6 +9,77 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **eRepo benchmark inputs rebuilt from the 30 November 2026 eRepo download**
+  (`benchmark/prepare/build_erepo_inputs.py`): `inputs/erepo_hg38_nov_2026.vcf` /
+  `erepo_hg19_nov_2026.vcf` (13,571 / 13,570 records, from the ClinGen Allele Registry
+  genomic HGVS of each record instead of TransVar), `inputs/erepo-original_nov_2026.csv`, and
+  `resources/<assembly>/erepo_classifications_*` / `erepo_manual_criteria_*` (snapshot
+  2026-11-30; used for the VCEP-classified comparator filter, the HUVar_app VCEP display and
+  the curated-evidence supplement). `make_manual_criteria_*.py` take `--vcf` / `--original`;
+  the run scripts take `SNAPSHOT` (default `nov_2026`). 46 RNA-based PVS1 records added to
+  `pvs1_rna_list.tsv` (39 labelled "PVS1 (RNA)" in the eRepo, 7 after manual review; SLC6A8
+  c.1566+1G>A and BRCA1 c.671-1G>C, whose PVS1 rests on prediction / tumour RNA, follow the
+  normal rules). Comparison with the May 2026 snapshot in `benchmark/snapshot_nov_2026/`.
+  The gene of a record is the `Variation` gene when it has HUVar VCEP rules, then the eRepo
+  HGNC symbol (which sometimes names an overlapping gene: HRAS records labelled LRRC56, PTEN
+  as KLLN, RS1 as CDKL5, CAPN3 as DYSF, RMRP as IL7R); a record written on another gene's
+  transcript takes the VCEP gene's MANE c. from `HGVS Expressions` (ACADVL, IDUA). 26
+  records reassigned.
+- **NF1 VCEP specification (GN109 v1.0, Released 2026-11-19).** The VCEP uses NM_000267.3
+  (isoform 1); HUVar evaluates on the MANE Select NM_001042492.3, which adds exon 31 [23a]
+  (codons 1371-1391), so isoform-1 codons > 1370 are +21 and exons > 30 are +1.
+  `disease_prevalence.tsv` row (BA1 > 0.0002, BS1 Strong > 0.00002, PM2 absent, PP3 REVEL
+  >= 0.641, BP4 REVEL <= 0.248, BP4 / BP7 SpliceAI < 0.18, BP7 intronic beyond +7 / -21;
+  PM4, PP2, BP1, BP3 not applicable; BS2 needs clinical data), PVS1 spec (NMD PVS1 /
+  escape Moderate, initiation codon PVS1; nonsense / frameshift in exon 23a N/A (exon absent
+  from NM_000267.3, PVS1 decision tree v1.0); canonical splice PVS1 except isoform-1 exons 17 /
+  51 / 57 Moderate and exon 23a N/A), PM1 (Strong p.844-848, Met1149, Arg1276, Lys1423,
+  Arg1809; Moderate missense in the central GRD and the SPRED1-interaction domain;
+  in-frame indels Strong at those residues / domains and Moderate elsewhere,
+  `pm1._PM1_INDEL_GENEWIDE`), PM5 Moderate (P) / Supporting (LP), PS3 not applicable
+  (folded into PVS1_RNA). SpliceAI PP3: any delta >= 0.6, or a gain AND a loss delta
+  both >= 0.4 (`SpliceScore.gain_max` / `loss_max`, read from the SpliceAI / OpenSpliceAI
+  INFO field). Not automated: PVS1_RNA, PS2 / PS4 / PP1 / PP4 / BS2 / BS4 / BP2 / BP5
+  points (curated evidence).
+- **Six VCEP specifications Released after the June 2026 snapshot** (from
+  `resources/clingen/cspec_api/`, copied to `cspec_json/`): CEP290 (GN226), GFAP (GN157),
+  PAX6 (GN162), DDX41 (GN159), DNAH5 (GN134) and DDC (GN163) get `disease_prevalence.tsv`
+  rows (overrides in `build_disease_thresholds.py`), PM1 hotspots, PM4 rules, comparator
+  rules and PS1 / PM5 tiers (`comparator_tiers.py`), PM5 splice conditions, and PVS1 specs:
+    - CEP290: PTC p.2-2448 PVS1 / p.2449-2454 Strong / later Moderate; start loss and
+      canonical splice PVS1; PP3 / BP4 on CADD (Moderate >= 28.1 / Supporting >= 25.3;
+      UTR >= 20; BP4 <= 0.15 / <= 17.3) with `--with-cadd`; BP4 for synonymous / intronic
+      variants outside the first / last 3 exon bases and +7 / -21.
+    - DNAH5: PTC codons 2-4557 PVS1 / 4558-4624 Moderate; canonical splice by skipped exon
+      (in-frame role-unknown exons Moderate) and only with SpliceAI >= 0.2; PM1 / PM1_Supporting
+      residues with PM1 + PM5 + PP3 <= Strong; PM4 with conserved residues, stop-loss
+      Supporting; BP7 not for synonymous changes in the first / last 3 exon bases.
+    - DDX41: NMD -> PVS1, -1 frameshifts escaping NMD and frameshifts without a stop
+      (non-stop decay) -> PVS1; PM5_Supporting for NMD / NSD null variants; PP3 / BP4 on
+      AlphaMissense (>= 0.792 / <= 0.169, Supporting only); PM4 for stop-loss only; BA1 /
+      BS1 on the continental MAF with >= 2,000 alleles and >= 5 variant alleles.
+    - GFAP: PVS1, PP3 and BP4 not applicable; PM1 aa 59-88 (missense and in-frame
+      indels); PS1 Strong and PM5 Moderate also from a Likely pathogenic comparator; BS2 for
+      a gnomAD homozygote; Likely benign on BS1 alone.
+    - PAX6: PM1 paired domain / homeodomain (c.10-427 / c.676-841), not with BS1 or PM5;
+      PM5 Moderate for 1 P or 2 LP; stop-loss not under PM4 (scored under PVS1 by the VCEP).
+    - DDC: PM1 hotspots p.147-149, 192, 271, 303, 327-357; PS1 Strong from a P or LP
+      comparator; PM5 Moderate for 1 P or 2 LP; BP4 not for missense variants.
+  VCEP decision-tree files (supplied 2026-11-30):
+    - DDX41 PVS1 tree / splicing variants table: initiation codon PVS1_Strong; PTC in
+      c.1678-c.1682 or later escapes NMD -> PVS1_Moderate; every canonical splice site
+      from the table (c.434+2T>C and c.1549+2T>C N/A). PM4 tree: stop-loss
+      substitutions (all TAILVAR 0.99) and in-frame indels at the stop codon.
+    - PAX6 PVS1 flow-chart: NMD PVS1 / escape Moderate; late frameshift extending the
+      protein and stop-loss PVS1_Strong; splice exons 2/3/6/7/9 Strong, 13/14 Moderate,
+      others PVS1; initiation codon Moderate.
+    - DDC PVS1 tree: PTC before c.1411 PVS1, after Moderate; splice exons 3-6 / 12-14
+      Strong, 1 / 15 N/A, others PVS1; initiation codon Moderate; SpliceAI PP3 >= 0.5
+      (0.2-0.5 inconclusive); BP7 not for synonymous changes at the first / last 3 exon
+      bases nor intronic +1..+7 / -1..-21.
+  PS3: DDX41 "Do not use" (no text-mined PS3); CEP290 PS3 capped at Supporting.
+  New: exon-edge windows (`criteria/exon_edges.py`), BP4 scope `no_missense`, PM5 splice
+  mode `lowhigh`, `_GeneSpec.nsd_fs_minus1` / `nmd_last_codon` / `splice_na_alleles`.
 - **Latest CSpec specifications for review** (`resources/clingen/cspec_api/`, 250 files,
   GN001-GN251, fetched 2026-11-17 by `scripts/fetch_cspec_api.py`), with `manifest.tsv`
   comparing each specification with the June 2026 snapshot the tables are built from,

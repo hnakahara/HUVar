@@ -62,6 +62,9 @@ PM1_CO_REQUIREMENTS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "RPE65": ((), ("BA1", "BS1")),
     # PAH (GN006): "Do not apply if PP3_Strong applies".
     "PAH": ((), ("PP3:Strong",)),
+    # PAX6 (GN162): PM1 "Do not apply this code if the variant meets BS1"; PM5 "Do
+    # not combine with PM1 - use this code preferentially".
+    "PAX6": ((), ("BS1", "PM5")),
 }
 
 # PM1 downgraded to Supporting in these residue ranges when any of the listed

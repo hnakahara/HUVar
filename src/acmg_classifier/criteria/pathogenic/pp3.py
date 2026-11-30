@@ -152,7 +152,27 @@ _PP3_SPLICE_CUTOFF: dict[str, tuple[float, bool]] = {
     "PTEN": (0.50, False),   # general text: "SpliceAI: scores 0.5-1 ... evidence of pathogenic"
     "RUNX1": (0.38, False),                              # ">= 0.38"
     "HBB": (0.30, True), "HBA2": (0.30, True),           # "> 0.3"
+    "DDC": (0.50, False),   # DDC PVS1 tree (a): PP3 ">= 0.5"; 0.2-0.5 inconclusive
+    "NF1": (0.60, False),   # NF1 GN109: "any one of delta scores >= 0.6" (or gain+loss, below)
 }
+
+# Second SpliceAI arm of a VCEP splice PP3: a gain delta AND a loss delta both at
+# or above the value (NF1 GN109: "Δscore Donor (or Acceptor) Gain >=0.4 and
+# Δscore Donor (or Acceptor) Loss >=0.4 OR any one of Δscores >=0.6").
+_PP3_SPLICE_GAIN_AND_LOSS: dict[str, float] = {"NF1": 0.40}
+
+
+def _gain_and_loss(gene: str | None, sp) -> bool:
+    cut = _PP3_SPLICE_GAIN_AND_LOSS.get(gene or "")
+    return (cut is not None and sp is not None
+            and getattr(sp, "gain_max", None) is not None
+            and getattr(sp, "loss_max", None) is not None
+            and sp.gain_max >= cut and sp.loss_max >= cut)
+
+
+def _gain_loss_note(gene: str | None, sp) -> str:
+    return (f" (gain {sp.gain_max:.2f} and loss {sp.loss_max:.2f} >= "
+            f"{_PP3_SPLICE_GAIN_AND_LOSS[gene]:g})")
 
 
 # SpliceAI score at/above which the splice-based PP3 is Moderate instead of
@@ -257,7 +277,8 @@ class PP3Evaluator(CriterionEvaluator):
             return protein
         cut, strict = _splice_cutoff(pc.gene_symbol)
         self.note(splice_pp3_cutoff=f"{'>' if strict else '>='}{cut:g}")
-        if _spliceai_pp3(sp.max_delta, cut, strict) is None:
+        if _spliceai_pp3(sp.max_delta, cut, strict) is None \
+                and not _gain_and_loss(pc.gene_symbol, sp):
             return protein
         strongest = getattr(self._cfg, "pp3_missense_priority", "splice") == "strongest"
         if strongest and protein.triggered and \
@@ -266,6 +287,8 @@ class PP3Evaluator(CriterionEvaluator):
         label = "SpliceAI" if sp.tool == "spliceai" else "OpenSpliceAI"
         cut_note = (f" [{pc.gene_symbol} VCEP cutoff {'>' if strict else '>='}{cut:g}]"
                     if pc.gene_symbol in _PP3_SPLICE_CUTOFF else "")
+        if _spliceai_pp3(sp.max_delta, cut, strict) is None:
+            cut_note += _gain_loss_note(pc.gene_symbol, sp)
         prec = (" (splice prediction takes precedence over the protein-level call)"
                 if protein.triggered else "")
         tier = _splice_tier(pc.gene_symbol, sp.max_delta, CriterionStrength.SUPPORTING)
@@ -444,6 +467,10 @@ class PP3Evaluator(CriterionEvaluator):
             else:
                 return CriteriaResult.not_met(ACMGCriterion.PP3, "Splice score unavailable")
 
+            if strength is None and sp.tool in ("spliceai", "openspliceai") \
+                    and _gain_and_loss(pc.gene_symbol, sp):
+                strength = CriterionStrength.SUPPORTING
+                score_str += _gain_loss_note(pc.gene_symbol, sp)
             if strength and sp.tool in ("spliceai", "openspliceai"):
                 strength = _splice_tier(pc.gene_symbol, sp.max_delta, strength)
             if strength:
@@ -456,6 +483,18 @@ class PP3Evaluator(CriterionEvaluator):
         # In-frame indels: only a per-gene VCEP rule scores them (TP53 single
         # amino-acid deletions from the VCEP BayesDel spreadsheet).
         if pc.consequence in (ConsequenceType.INFRAME_DELETION, ConsequenceType.INFRAME_INSERTION):
+            from acmg_classifier.criteria.insilico_genes import build_scores, combo_active
+            if combo_active(self._insilico_spec, pc.gene_symbol, self._cfg):
+                outcome = self._insilico_spec.pp3(pc.gene_symbol, build_scores(annotation, pc))
+                if outcome is not None:
+                    strength, note = outcome
+                    if strength:
+                        return CriteriaResult.met(ACMGCriterion.PP3, strength, note)
+                    return CriteriaResult.not_met(ACMGCriterion.PP3, note)
+
+        # UTR variants: only a per-gene VCEP rule scores them (CEP290: "For a
+        # variant in an untranslated region use CADD, requires a score of >= 20.0").
+        if pc.consequence in (ConsequenceType.FIVE_PRIME_UTR, ConsequenceType.THREE_PRIME_UTR):
             from acmg_classifier.criteria.insilico_genes import build_scores, combo_active
             if combo_active(self._insilico_spec, pc.gene_symbol, self._cfg):
                 outcome = self._insilico_spec.pp3(pc.gene_symbol, build_scores(annotation, pc))

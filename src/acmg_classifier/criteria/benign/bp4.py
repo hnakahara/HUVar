@@ -192,6 +192,11 @@ class BP4Evaluator(CriterionEvaluator):
             )
 
         if pc.consequence == ConsequenceType.MISSENSE:
+            if scope == "no_missense":
+                return CriteriaResult.not_met(
+                    ACMGCriterion.BP4,
+                    f"{gene}: BP4 not applied to missense variants per VCEP",
+                )
             if scope == "splice_only":
                 return CriteriaResult.not_met(
                     ACMGCriterion.BP4,
@@ -323,6 +328,22 @@ class BP4Evaluator(CriterionEvaluator):
             if scope == "no_synonymous" and pc.consequence == ConsequenceType.SYNONYMOUS:
                 return CriteriaResult.not_met(
                     ACMGCriterion.BP4, f"{gene}: BP4 not applied to synonymous variants per VCEP",
+                )
+            from acmg_classifier.criteria import exon_edges
+            if pc.consequence == ConsequenceType.SYNONYMOUS and gene in exon_edges.BP4_SYNONYMOUS_EDGE:
+                edge = exon_edges.exon_edge_hit(rc, exon_edges.BP4_SYNONYMOUS_EDGE[gene])
+                if edge:
+                    return CriteriaResult.not_met(
+                        ACMGCriterion.BP4,
+                        f"{gene}: synonymous variant in the {edge} (splice region; BP4 "
+                        "not applied per VCEP)",
+                    )
+            if (pc.consequence != ConsequenceType.SYNONYMOUS
+                    and gene in exon_edges.BP4_INTRONIC_DEEP and not exon_edges.intronic_deep(pc)):
+                return CriteriaResult.not_met(
+                    ACMGCriterion.BP4,
+                    f"{gene}: intronic variant within the splice region (dist="
+                    f"{pc.intron_distance_from_splice}); BP4 only at or beyond +7/-21 per VCEP",
                 )
             # Gene auxiliary CADD path for synonymous (e.g. ABCA4, BMPR2). Only a
             # *met* outcome short-circuits — a non-met must not suppress the

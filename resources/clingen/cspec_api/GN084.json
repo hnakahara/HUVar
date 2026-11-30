@@ -14,9 +14,9 @@
     "url": "https://cspec.genome.network/cspec/SequenceVariantInterpretation/id/1528074022"
   },
   "cspecStatus": "Released",
-  "currentStatus": "Pilot Rules Submitted",
+  "currentStatus": "Pilot Rules In Prep",
   "label": "ClinGen Thrombosis Expert Panel Specifications to the ACMG/AMP Variant Interpretation Guidelines for SERPINC1 Version 1.1",
-  "lastUpdated": "2026-08-04T17:42:21.161Z",
+  "lastUpdated": "2026-11-22T03:07:49.576Z",
   "ruleSets": [
     {
       "@id": "https://cspec.genome.network/cspec/api/RuleSet/id/1528074035",

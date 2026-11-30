@@ -150,9 +150,121 @@ class _GeneSpec:
     # it starts after codon N (PALB2: frameshift impacting p.Tyr1183 -> Strong,
     # not impacting it -> Supporting).
     fs_tail_rule: tuple[int, CriterionStrength, CriterionStrength] | None = None
+    # With ``trunc_nmd``: strength for a -1 frameshift (net length change -1 mod 3)
+    # that escapes NMD. DDX41 has a single possible stop codon in the -1 frame of
+    # its last exon, so every such frameshift reads into the poly(A) tail and
+    # undergoes non-stop decay ("all -1 frameshift variants that escape NMD would
+    # undergo NSD" -> PVS1).
+    nsd_fs_minus1: CriterionStrength | None = None
+    # With ``trunc_nmd``: the last PTC codon predicted to trigger NMD, overriding
+    # the generic 50-nt rule (DDX41 tree: a PTC "in the last 50-55 bp (c.1678-
+    # c.1682) of the penultimate exon" escapes NMD -> codons >= 560).
+    nmd_last_codon: int | None = None
+    # Canonical splice alleles the VCEP's splicing table marks N/A although their
+    # site has a strength (DDX41 "PVS1_N/A for c.434+2T>C" / "c.1549+2T>C").
+    splice_na_alleles: frozenset[str] = frozenset()
 
 
 _SPECS: dict[str, _GeneSpec] = {
+    # CEP290 (LCA/eoRD VCEP, GN226 v1.0, NM_025114.4, 2479 aa): nonsense /
+    # frameshift p.2-Leu2448 -> PVS1, p.Ser2449-Val2454 -> Strong, beyond
+    # p.Val2454 -> Moderate; initiation codon (next in-frame Met at p.11, no
+    # evidence of use) -> PVS1; canonical splice sites of exons 2-54 -> PVS1 (all
+    # exons essential); single / multi-exon deletions -> PVS1.
+    "CEP290": _GeneSpec(
+        gene="CEP290", transcript="NM_025114.4", aa_len=2479,
+        trunc_bands=((2, 2448, _S.VERY_STRONG), (2449, 2454, _S.STRONG),
+                     (2455, 2479, _S.MODERATE)),
+        start_lost=_S.VERY_STRONG, splice=_S.VERY_STRONG, deletion=_S.VERY_STRONG,
+    ),
+    # DNAH5 (Motile Ciliopathy VCEP, GN134 v1.0, NM_001369.3, 4624 aa): PTC in
+    # codons 2-4557 (NMD) -> PVS1, 4558-4624 -> Moderate; initiation codon (next
+    # in-frame ATG at codon 81) -> PVS1; canonical splice per skipped exon
+    # (frameshift / missense-hotspot / AAA-domain exons -> PVS1, other in-frame
+    # exons -> Moderate via vcep_pvs1_splice_exons.tsv), only when SpliceAI
+    # predicts an impact (>= 0.2; criteria/pathogenic/pvs1.py).
+    "DNAH5": _GeneSpec(
+        gene="DNAH5", transcript="NM_001369.3", aa_len=4624,
+        trunc_bands=((2, 4557, _S.VERY_STRONG), (4558, 4624, _S.MODERATE)),
+        start_lost=_S.VERY_STRONG, splice=_S.VERY_STRONG, deletion=_S.VERY_STRONG,
+    ),
+    # DDX41 (Myeloid Malignancy VCEP, GN159 v1.0, NM_016222.4, 622 aa), PVS1 notes
+    # 3 / decision tree: NMD -> PVS1; frameshifts escaping NMD that read into the
+    # poly(A) tail undergo non-stop decay -> PVS1 (all -1 frameshifts; any
+    # frameshift without a stop in the transcript). Other NMD-escaping truncations
+    # follow the 10% rule. Initiation codon / canonical splice strengths are in the
+    # VCEP's decision tree and splicing table (not transcribed): generic tree.
+    "DDX41": _GeneSpec(
+        gene="DDX41", transcript="NM_016222.4", aa_len=622,
+        trunc_nmd=(_S.VERY_STRONG, _S.MODERATE), nmd_last_codon=559,
+        readthrough_fs=_S.VERY_STRONG, nsd_fs_minus1=_S.VERY_STRONG,
+        start_lost=_S.STRONG, splice=_S.MODERATE, deletion=_S.VERY_STRONG,
+        # DDX41 Splicing Variants Table: ("donor", N) = c.N+1/+2, ("acceptor", N)
+        # = c.N-1/-2. Sites not listed would use ``splice`` (all are listed).
+        splice_sites={
+            ("donor", 27): _S.STRONG, ("acceptor", 28): _S.MODERATE,
+            ("donor", 138): _S.MODERATE, ("acceptor", 139): _S.MODERATE,
+            ("donor", 298): _S.VERY_STRONG, ("acceptor", 299): _S.MODERATE,
+            ("donor", 373): _S.MODERATE, ("acceptor", 374): _S.MODERATE,
+            ("donor", 434): _S.MODERATE, ("acceptor", 435): _S.MODERATE,
+            ("donor", 571): _S.MODERATE, ("acceptor", 572): _S.VERY_STRONG,
+            ("donor", 644): _S.MODERATE, ("acceptor", 645): _S.VERY_STRONG,
+            ("donor", 798): _S.MODERATE, ("acceptor", 799): _S.MODERATE,
+            ("donor", 935): _S.MODERATE, ("acceptor", 936): _S.VERY_STRONG,
+            ("donor", 1098): _S.MODERATE, ("acceptor", 1099): _S.MODERATE,
+            ("donor", 1230): _S.MODERATE, ("acceptor", 1231): _S.MODERATE,
+            ("donor", 1302): _S.MODERATE, ("acceptor", 1303): _S.VERY_STRONG,
+            ("donor", 1399): _S.VERY_STRONG, ("acceptor", 1400): _S.MODERATE,
+            ("donor", 1549): _S.MODERATE, ("acceptor", 1550): _S.MODERATE,
+            ("donor", 1621): _S.MODERATE, ("acceptor", 1622): _S.MODERATE,
+            ("donor", 1732): _S.MODERATE, ("acceptor", 1733): _S.MODERATE,
+        },
+        splice_na_alleles=frozenset({"c.434+2T>C", "c.1549+2T>C"}),
+    ),
+    # PAX6 (OASD VCEP, GN162 v1.0, NM_001368894.2, 436 aa), PVS1 flow-chart:
+    # nonsense / frameshift with NMD (nonsense before c.1175) -> PVS1; no NMD ->
+    # PVS1_Moderate (role unknown, < 10% removed); "late frameshift that results in
+    # extension of protein length" -> PVS1_Strong (stop-loss extensions are scored
+    # under PVS1 by the VCEP, at the same level); canonical splice by skipped exon
+    # (out-of-frame 4/5/8/10-12 PVS1, in-frame 2/3/6/7/9 Strong, 13/14 Moderate:
+    # vcep_pvs1_splice_exons.tsv); initiation codon -> PVS1_Moderate.
+    "PAX6": _GeneSpec(
+        gene="PAX6", transcript="NM_001368894.2", aa_len=436,
+        trunc_nmd=(_S.VERY_STRONG, _S.MODERATE), readthrough_fs=_S.STRONG,
+        stop_lost=_S.STRONG,
+        start_lost=_S.MODERATE, splice=_S.VERY_STRONG, deletion=_S.VERY_STRONG,
+    ),
+    # DDC (DDC VCEP, GN163 v1.0, NM_001082971.2, 480 aa), PVS1 decision tree
+    # (11.13.2024): PTC before c.1411 (p.A471; NMD) -> PVS1, after -> PVS1_Moderate;
+    # canonical splice by skipped exon (rule table: exons 2 / 7-11 PVS1, in-frame
+    # exons 3-6 / 12-14 Strong, non-coding exons 1 / 15 N/A:
+    # vcep_pvs1_splice_exons.tsv); initiation codon -> PVS1_Moderate.
+    "DDC": _GeneSpec(
+        gene="DDC", transcript="NM_001082971.2", aa_len=480,
+        trunc_nmd=(_S.VERY_STRONG, _S.MODERATE),
+        start_lost=_S.MODERATE, splice=_S.VERY_STRONG, deletion=_S.VERY_STRONG,
+    ),
+    # NF1 (NF/SWN VCEP, GN109 v1.0, NM_000267.3 = isoform 1, 2818 aa). HUVar
+    # evaluates on the MANE Select NM_001042492.3 (isoform 2, 2839 aa), which
+    # adds exon 31 [legacy 23a] (c.4111_4173 / codons 1371-1391 of isoform 2):
+    # isoform-1 c. > 4110 is +63, codon > 1370 is +21 and exon > 30 is +1 on
+    # MANE. PVS1_Predicted: NMD (last NMD nucleotide c.8264 = MANE c.8327, the
+    # exon-based 50-nt boundary) -> PVS1, nonsense / frameshift escaping NMD ->
+    # PVS1_Moderate; initiation codon, deletions -> PVS1; canonical splice ->
+    # PVS1 except the skips of isoform-1 exons 17 / 51 / 57 (MANE 17 / 52 / 58)
+    # -> Moderate and of exon 23a (MANE exon 31, no NF1 patient with a
+    # pathogenic variant there) -> N/A (vcep_pvs1_splice_exons.tsv). Every
+    # in-frame exon other than 17 / 51 / 57 is on the VCEP list of critical
+    # exons, so the flat PVS1 default is the VCEP call for all other skips.
+    # PVS1 decision tree (PVS1_DecisionTree_NF1v10): "Exon is absent from
+    # biologically-relevant transcript(s) (NM_000267.3)" -> N/A, so a nonsense /
+    # frameshift in exon 23a (MANE codons 1371-1391) gets no PVS1.
+    "NF1": _GeneSpec(
+        gene="NF1", transcript="NM_001042492.3", aa_len=2839,
+        trunc_nmd=(_S.VERY_STRONG, _S.MODERATE),
+        trunc_exception_bands=((1371, 1391),),
+        start_lost=_S.VERY_STRONG, splice=_S.VERY_STRONG, deletion=_S.VERY_STRONG,
+    ),
     # BRCA1 / BRCA2 (ENIGMA VCEP, Specifications Table 4 V1.2). PVS1 for PTC
     # variants by the exon holding the termination codon: BRCA1 exons 8(9) and
     # 9(10) (c.548-670; PTC codons 184-224) are N/A (in-frame skipping of these
@@ -1288,9 +1400,18 @@ def evaluate_vcep_pvs1(pc, splice_overrides=None) -> tuple[CriterionStrength, st
         if spec.trunc_nmd is not None:
             from acmg_classifier.pvs1.nmd_predictor import predicts_nmd
             nmd = predicts_nmd(pc)
+            if spec.nmd_last_codon is not None:
+                from acmg_classifier.pvs1.nmd_predictor import ptc_codon
+                _ptc = ptc_codon(pc)
+                if _ptc is not None:
+                    nmd = _ptc <= spec.nmd_last_codon
             if nmd:
                 strength = spec.trunc_nmd[0]
                 note = "NMD predicted"
+            elif (spec.nsd_fs_minus1 is not None and cq == ConsequenceType.FRAMESHIFT
+                  and _trunc_kind_and_start(pc)[0] == "fs-1"):
+                strength = spec.nsd_fs_minus1
+                note = "NMD escape, -1 frameshift reading into the poly(A) tail (non-stop decay)"
             elif (spec.escape_critical is not None and pc.protein_position is not None
                   and pc.protein_position <= spec.escape_critical[1]):
                 strength = _S.STRONG
@@ -1386,6 +1507,11 @@ def evaluate_vcep_pvs1(pc, splice_overrides=None) -> tuple[CriterionStrength, st
                     f"{spec.gene} VCEP: donor of intron {intron_no} excluded "
                     f"(GC donor / unclear impact) -> N/A"
                 )
+        # Alleles the VCEP splicing table excludes individually.
+        if spec.splice_na_alleles and pc.hgvs_c and \
+                pc.hgvs_c.split(":")[-1] in spec.splice_na_alleles:
+            return _S.NOT_MET, (f"{spec.gene} VCEP: {pc.hgvs_c.split(':')[-1]} -> N/A "
+                                "(splicing variants table)")
         # Per-site table (RUNX1 "Summary of splicing effects").
         if spec.splice_sites:
             site = _canonical_splice_site(pc.hgvs_c)

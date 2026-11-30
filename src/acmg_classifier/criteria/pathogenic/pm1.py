@@ -23,7 +23,19 @@ _RANK = {
 # deletions") and CYP1B1 (GN104, "missense variants and in-frame indels"). For
 # every other gene an in-frame indel must NOT earn PM1 (e.g. RUNX1, whose VCEP
 # scopes PM1 to missense affecting RHD residues).
-_PM1_INDEL_GENES = frozenset({"GAA", "IDUA", "CYP1B1"})
+_PM1_INDEL_GENES = frozenset({"GAA", "IDUA", "CYP1B1", "GFAP", "DNAH5", "NF1"})
+# In-frame indels get PM1 only at the Moderate tier (DNAH5 GN134: PM1 "by a
+# missense, in-frame deletion, or in-frame insertion variant"; PM1_Supporting
+# "by a missense variant").
+_PM1_INDEL_MODERATE_ONLY = frozenset({"DNAH5"})
+# In-frame indels (a single amino acid to < 1 exon) scored gene-wide: (strength
+# when any affected residue lies in one of the gene's PM1 rows, strength
+# elsewhere in the protein). NF1 GN109: Strong for the listed residues and for
+# in-frame indels in the central GRD / SPRED1-interaction domains; Moderate for
+# in-frame indels outside those domains.
+_PM1_INDEL_GENEWIDE: dict[str, tuple[CriterionStrength, CriterionStrength]] = {
+    "NF1": (CriterionStrength.STRONG, CriterionStrength.MODERATE),
+}
 
 
 
@@ -101,6 +113,22 @@ class PM1Evaluator(CriterionEvaluator):
                 ACMGCriterion.PM1, f"{gene}: VCEP designates PM1 not applicable"
             )
 
+        if gene in _PM1_INDEL_GENEWIDE and pc.consequence in (
+            ConsequenceType.INFRAME_INSERTION, ConsequenceType.INFRAME_DELETION,
+        ) and pc.protein_position is not None:
+            in_row, elsewhere = _PM1_INDEL_GENEWIDE[gene]
+            end = pc.protein_end or pc.protein_position
+            hit = any(self._hotspots.lookup(gene, p) is not None
+                      for p in range(pc.protein_position, end + 1))
+            strength = in_row if hit else elsewhere
+            where = ("affects a VCEP PM1 residue / domain" if hit
+                     else "outside the VCEP PM1 residues / domains")
+            return CriteriaResult.met(
+                ACMGCriterion.PM1, strength,
+                f"{gene} in-frame indel at residues {pc.protein_position}-{end} "
+                f"{where} -> PM1_{strength.value} (VCEP in-frame indel rule)",
+            )
+
         # 2. VCEP-curated hotspot regions are authoritative where defined: a hit
         #    awards PM1 at the VCEP strength; a miss withholds PM1 (do NOT fall
         #    back to any statistical hotspot estimate).
@@ -123,6 +151,13 @@ class PM1Evaluator(CriterionEvaluator):
             if strength is None:
                 return CriteriaResult.not_met(
                     ACMGCriterion.PM1, f"{gene}: not in a VCEP PM1 hotspot region"
+                )
+            if (gene in _PM1_INDEL_MODERATE_ONLY
+                    and pc.consequence != ConsequenceType.MISSENSE
+                    and strength == CriterionStrength.SUPPORTING):
+                return CriteriaResult.not_met(
+                    ACMGCriterion.PM1,
+                    f"{gene}: PM1_Supporting residues apply to missense variants only",
                 )
             # Substitutions the VCEP lists as tolerated at hotspot residues
             # (FBN1: N>S, G>A) do not receive PM1.

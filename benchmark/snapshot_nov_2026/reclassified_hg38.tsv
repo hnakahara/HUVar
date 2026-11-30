@@ -1,0 +1,85 @@
+variant_id	gene	hgvs_c	assertion_may	assertion_nov	approval_date_nov
+chr1:94055210:C:A	ABCA4	c.2488G>T	Likely Pathogenic	Pathogenic	2026-08-25
+chr17:7220845:G:A	ACADVL	c.342+15G>A	Uncertain Significance	Likely Benign	2026-07-14
+chr17:7221075:G:A	ACADVL	c.477+17G>A	Uncertain Significance	Likely Benign	2026-07-14
+chr17:7222789:T:G	ACADVL	c.1001T>G	Uncertain Significance	Likely Pathogenic	2026-07-14
+chr17:7223730:G:A	ACADVL	c.1269G>A	Uncertain Significance	Pathogenic	2026-06-24
+chr1:229432190:G:T	ACTA1	c.617-5C>A	Uncertain Significance	Likely Pathogenic	2026-04-13
+chr2:202514903:G:A	BMPR2	c.545G>A	Uncertain Significance	Likely Benign	2026-09-28
+chr16:68813382:GC:G	CDH1	c.1212del	Likely Pathogenic	Pathogenic	2025-05-21
+chrX:18510844:G:A	CDKL5	c.89G>A	Uncertain Significance	Likely Pathogenic	2026-08-24
+chr2:203870892:A:G	CTLA4	c.416A>G	Likely Pathogenic	Pathogenic	2026-09-14
+chr14:95108505:T:C	DICER1	c.2257-2A>G	Uncertain Significance	Likely Pathogenic	2026-09-01
+chr14:95129560:G:T	DICER1	c.646C>A	Uncertain Significance	Likely Benign	2026-06-23
+chr14:28767899:T:C	FOXG1	c.620T>C	Likely Pathogenic	Pathogenic	2026-07-01
+chr17:80107717:C:T	GAA	c.853C>T	Likely Pathogenic	Pathogenic	2026-09-01
+chr17:80108495:C:G	GAA	c.1082C>G	Likely Pathogenic	Pathogenic	2026-07-10
+chr17:80108512:T:C	GAA	c.1099T>C	Likely Pathogenic	Pathogenic	2026-09-01
+chr17:80108605:CT:C	GAA	c.1193del	Likely Pathogenic	Pathogenic	2026-07-10
+chr17:80110056:G:A	GAA	c.1437+1G>A	Likely Pathogenic	Pathogenic	2026-07-10
+chr17:80110074:G:A	GAA	c.1437+19G>A	Uncertain Significance	Likely Benign	2026-07-07
+chr17:80110982:C:T	GAA	c.1593C>T	Uncertain Significance	Likely Benign	2026-07-07
+chr17:80117724:G:C	GAA	c.2456G>C	Likely Pathogenic	Pathogenic	2026-07-07
+chr7:44145599:G:C	GCK	c.185C>G	Uncertain Significance	Likely Pathogenic	2026-09-01
+chr7:44145620:C:T	GCK	c.1130G>A	Likely Pathogenic	Pathogenic	2026-10-29
+chr7:44145621:G:T	GCK	c.1129C>A	Likely Pathogenic	Pathogenic	2026-10-29
+chr7:44145630:C:T	GCK	c.1120G>A	Likely Pathogenic	Pathogenic	2026-10-29
+chr7:44145671:G:C	GCK	c.1079C>G	Uncertain Significance	Likely Pathogenic	2026-06-24
+chr7:44146472:T:G	GCK	c.1007A>C	Likely Pathogenic	Pathogenic	2026-08-17
+chr7:44149976:C:T	GCK	c.572G>A	Pathogenic	Pathogenic|Uncertain Significance	2026-07-08
+chr7:44150973:G:C	GCK	c.463C>G	Uncertain Significance	Likely Pathogenic	2026-10-29
+chr7:44150981:G:T	GCK	c.455C>A	Likely Pathogenic	Pathogenic	2026-06-24
+chr7:44150982:G:A	GCK	c.457C>T	Likely Pathogenic	Pathogenic	2026-06-24
+chr7:44151065:T:C	GCK	c.374A>G	Uncertain Significance	Likely Pathogenic	2026-08-17
+chr7:44153363:G:T	GCK	c.146C>A	Likely Pathogenic	Pathogenic	2026-10-29
+chr13:20189472:A:G	GJB2	c.110T>C	Likely Pathogenic	Pathogenic	2026-08-19
+chr12:120978769:A:C	HNF1A	c.1A>C	Likely Pathogenic	Uncertain Significance	2026-11-05
+chr20:44406132:G:A	HNF4A	c.124G>A	Likely Pathogenic	Pathogenic	2026-06-24
+chr20:44414569:A:AG	HNF4A	c.490dup	Likely Pathogenic	Pathogenic	2026-10-29
+chr20:44414657:G:T	HNF4A	c.577G>T	Likely Pathogenic	Pathogenic	2026-11-28
+chr4:987144:G:A	IDUA	c.60G>A	Benign	Benign|Likely Pathogenic	2024-12-06
+chr17:44385645:G:C	ITGA2B	c.480C>G	Likely Pathogenic	Pathogenic	2026-09-03
+chr17:47284495:G:C	ITGB3	c.414G>C	Uncertain Significance	Likely Benign	2023-08-15
+chrX:154032241:G:A	MECP2	c.379C>T	Uncertain Significance	Likely Benign	2026-09-22
+chrX:154032319:G:A	MECP2	c.301C>T	Benign	Benign|Pathogenic	2024-04-18
+chr14:23413823:C:G	MYH7	c.5726G>C	Likely Pathogenic	Uncertain Significance	2019-12-11
+chr10:87894085:G:A	PTEN	c.140G>A	Likely Pathogenic	Pathogenic	2026-03-18
+chr10:87931071:G:A	PTEN	c.235G>A	Likely Benign	Benign	2026-02-18
+chr1:68431071:C:T	RPE65	c.1444G>A	Likely Pathogenic	Pathogenic	2026-06-23
+chr1:68431328:T:C	RPE65	c.1292A>G	Likely Pathogenic	Pathogenic	2026-08-20
+chr1:68431371:C:G	RPE65	c.1249G>C	Likely Pathogenic	Pathogenic	2026-08-20
+chr1:68438212:T:C	RPE65	c.1103A>G	Likely Pathogenic	Pathogenic	2026-06-23
+chr1:68438946:T:TCCA	RPE65	c.991_993dup	Likely Pathogenic	Pathogenic	2026-09-22
+chr1:68448653:A:G	RPE65	c.65T>C	Likely Pathogenic	Pathogenic	2026-09-22
+chr21:34792563:G:A	RUNX1	c.1015C>T	Likely Benign	Likely Benign|Uncertain Significance	2025-02-25|2026-04-29
+chr21:34880555:A:G	RUNX1	c.508+2T>C	Pathogenic	Likely Pathogenic	2026-10-02
+chr19:38444179:C:A	RYR1	c.455C>A	Uncertain Significance	Likely Pathogenic	2026-06-17
+chr19:38499241:A:G	RYR1	c.7025A>G	Benign	Benign|Likely Benign	2021-03-18|2025-02-10
+chr19:38499650:A:G	RYR1	c.7043A>G	Likely Pathogenic	Uncertain Significance	2026-08-04
+chr19:38499667:G:A	RYR1	c.7060G>A	Likely Pathogenic	Pathogenic	2026-06-18
+chr19:38499670:C:T	RYR1	c.7063C>T	Pathogenic	Likely Pathogenic|Pathogenic	2021-03-19|2026-03-09
+chr19:38499985:A:T	RYR1	c.7292A>T	Uncertain Significance	Likely Pathogenic	2026-06-18
+chr19:38500636:C:T	RYR1	c.7354C>T	Pathogenic	Likely Pathogenic|Pathogenic	2023-04-07|2025-12-08
+chr19:38502923:G:C	RYR1	c.7879G>C	Likely Pathogenic	Pathogenic	2026-06-18
+chr19:38534775:G:A	RYR1	c.11315G>A	Likely Pathogenic	Likely Pathogenic|Pathogenic	2023-04-06|2025-04-14
+chr19:38543365:G:A	RYR1	c.11708G>A	Likely Pathogenic	Likely Pathogenic|Pathogenic	2023-04-06|2026-03-09
+chr19:38561383:G:A	RYR1	c.12553G>A	Uncertain Significance	Likely Benign	2026-06-18
+chr19:38580440:G:A	RYR1	c.14582G>A	Pathogenic	Pathogenic|Uncertain Significance	2023-05-20|2024-08-27
+chr19:38586140:C:T	RYR1	c.14918C>T	Likely Pathogenic	Likely Pathogenic|Pathogenic	2026-03-09|2026-06-18
+chrX:153688628:G:C	SLC6A8	c.54G>C	Uncertain Significance	Benign	2026-08-10
+chrX:153688650:G:A	SLC6A8	c.76G>A	Uncertain Significance	Benign	2026-09-15
+chrX:153688666:C:T	SLC6A8	c.92C>T	Uncertain Significance	Benign	2026-09-15
+chrX:153690452:C:A	SLC6A8	c.340C>A	Uncertain Significance	Likely Pathogenic	2026-09-15
+chrX:153691416:G:A	SLC6A8	c.507G>A	Likely Pathogenic	Pathogenic	2026-08-10
+chrX:153691526:G:A	SLC6A8	c.617G>A	Uncertain Significance	Benign	2026-08-10
+chrX:153691534:CCT:C	SLC6A8	c.626_627del	Likely Pathogenic	Pathogenic	2026-08-10
+chrX:153693033:C:G	SLC6A8	c.778-8C>G	Uncertain Significance	Benign	2026-08-10
+chrX:153693083:G:A	SLC6A8	c.820G>A	Uncertain Significance	Benign	2026-08-10
+chrX:153694751:G:A	SLC6A8	c.1599G>A	Uncertain Significance	Likely Benign	2026-08-10
+chr18:55228229:ATC:A	TCF4	c.2010_2011del	Likely Pathogenic	Pathogenic	2026-04-23
+chr18:55228323:TTC:T	TCF4	c.1916_1917del	Likely Pathogenic	Pathogenic	2026-04-23
+chr17:7669628:T:G	TP53	c.1163A>C	Likely Benign	Benign	2026-08-06
+chr17:7674962:G:A	TP53	c.569C>T	Likely Pathogenic	Pathogenic	2026-08-06
+chr17:7675216:C:G	TP53	c.396G>C	Likely Pathogenic	Pathogenic	2026-09-22
+chr12:5949184:G:A	VWF	c.8273C>T	Likely Benign	Uncertain Significance	2026-11-03
+chr12:6018670:C:T	VWF	c.4748G>A	Likely Benign	Uncertain Significance	2026-11-03

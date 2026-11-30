@@ -21,6 +21,12 @@ Group A (position rules, PM5_Supporting)
     table (Luo et al. 2023, Table S5) marks "PVS1_Strong + PM5_Supporting".
   * ATM (HBOP VCEP, GN020 v1.5.0): PTC upstream of p.Arg3047.
   * PALB2 (HBOP VCEP, GN077 v1.2.0): PTC upstream of p.Tyr1183.
+  * DDX41 (Myeloid Malignancy VCEP, GN159 v1.0): "Nonsense/frameshift variants in
+    an exon which contains >=2 P/LP null variants, and the variant is predicted
+    to lead to NMD or NSD". The VCEP notes that every exon (1-17) holds at least
+    two P/LP null variants, so the exon condition always holds; non-stop decay is
+    predicted for -1 frameshifts escaping NMD and frameshifts without a stop in
+    the transcript (as for PVS1).
     For ATM and PALB2, splice variants qualify only with RNA evidence
     (PVS1_VS(RNA)) and are not automated.
 
@@ -67,6 +73,7 @@ _TRANSCRIPT = {
     "PALB2": "NM_024675",
     "BRCA1": "NM_007294",
     "BRCA2": "NM_000059",
+    "DDX41": "NM_016222",
 }
 
 # Group A: PTC codon must be strictly upstream of this residue.
@@ -212,6 +219,23 @@ def evaluate_pm5_ptc(
                                 f"({sp.tool} max_delta={sp.max_delta:.2f} > 0.20)")
         return _S.SUPPORTING, (f"PM5_PTC (RUNX1, Myeloid Malignancy VCEP): "
                                f"nonsense/frameshift downstream of c.98 (c.{cpos})")
+
+    if gene == "DDX41":
+        nmd, why = nmd_status(pc)
+        if nmd:
+            return _S.SUPPORTING, (f"PM5_PTC (DDX41, Myeloid Malignancy VCEP): "
+                                   f"nonsense/frameshift predicted NMD ({why}); every "
+                                   "exon holds >=2 P/LP null variants")
+        if pc.consequence == ConsequenceType.FRAMESHIFT:
+            from acmg_classifier.pvs1.vcep_pvs1 import _trunc_kind_and_start
+            hp = pc.hgvs_p or ""
+            no_stop = ptc_codon(pc) is None and ("fsTer?" in hp or "fs*?" in hp)
+            if no_stop or _trunc_kind_and_start(pc)[0] == "fs-1":
+                return _S.SUPPORTING, ("PM5_PTC (DDX41, Myeloid Malignancy VCEP): "
+                                       "frameshift escaping NMD that reads into the "
+                                       "poly(A) tail (non-stop decay)")
+        return _S.NOT_MET, (f"PM5_PTC (DDX41): not predicted to undergo NMD ({why}) "
+                            "or non-stop decay")
 
     if gene == "CDH1":
         nmd, why = nmd_status(pc)

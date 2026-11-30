@@ -13,10 +13,10 @@
     "@type": "AssertionMethod",
     "url": "https://cspec.genome.network/cspec/SequenceVariantInterpretation/id/1517955152"
   },
-  "cspecStatus": "Classification Rules Submitted",
-  "currentStatus": "Classification Rules Submitted",
+  "cspecStatus": "Classification Rules In Prep",
+  "currentStatus": "Classification Rules In Prep",
   "label": "ClinGen Desmosomal Cardiomyopathy  Expert Panel Specifications to the ACMG/AMP Variant Interpretation Guidelines for PKP2 Version 1.0",
-  "lastUpdated": "2026-09-01T10:05:05.214Z",
+  "lastUpdated": "2026-11-19T00:16:55.417Z",
   "ruleSets": [
     {
       "@id": "https://cspec.genome.network/cspec/api/RuleSet/id/1517955163",

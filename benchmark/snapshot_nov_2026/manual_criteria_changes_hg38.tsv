@@ -1,0 +1,63 @@
+variant_id	removed	added
+chr10:87894085:G:A		PS4_Moderate
+chr10:87931071:G:A		BS3_Supporting
+chr10:87960892:A:T	PS4_Supporting	PS4_Moderate
+chr10:87961006:G:A		BP5_Supporting
+chr11:108335003:C:G	PM3_Strong	PM3_Supporting
+chr13:20189472:A:G	PM3_Moderate	PM3_Strong
+chr14:28767899:T:C	PS2_Strong	PS2_VeryStrong,PS4_Moderate
+chr14:95096508:G:A	BS2_Supporting	BS2_Strong
+chr16:68813382:GC:G		PP1_Moderate
+chr17:44385645:G:C	PM3_Moderate,PP4_Moderate	PM3_Strong,PP4_Strong
+chr17:44385662:TCTC:T	PM3_Supporting	
+chr17:7222789:T:G		PM3_Moderate,PP1_Moderate
+chr17:7223730:G:A		PVS1_VeryStrong
+chr17:7669628:T:G	BS2_Supporting	BS2_Strong
+chr17:7674962:G:A	PS4_Supporting	PP4_Moderate,PS4_Moderate
+chr17:80107717:C:T	PM3_Moderate	PM3_Strong
+chr17:80107837:T:G	PM3_Supporting	PM3_Moderate
+chr17:80107894:T:A	PM3_Supporting	PM3_Moderate
+chr17:80108495:C:G	PM3_Moderate	PM3_Strong
+chr17:80117724:G:C	PM3_Moderate	PM3_Strong
+chr19:38444179:C:A	PS4_Supporting	PS4_Moderate
+chr19:38499241:A:G		PP1_Supporting
+chr19:38499650:A:G		BS3_Supporting
+chr19:38499670:C:T		PM3_Strong
+chr19:38499985:A:T	PS4_Supporting	PS4_Moderate
+chr19:38500636:C:T		PP1_Moderate,PS4_Moderate
+chr19:38500899:G:A		PM6_Moderate
+chr19:38534775:G:A		PM3_Strong
+chr19:38543365:G:A		PM3_Strong,PP1_Strong
+chr19:38580440:G:A		BS2_Strong,PS4_Supporting
+chr19:38586140:C:T		PP1_Supporting,PS4_Strong
+chr1:229432190:G:T	PP1_Moderate	PP1_Strong
+chr1:68431071:C:T	PP4_Supporting	PP4_Moderate
+chr1:68431292:A:G	PM3_Supporting	PM3_Moderate
+chr1:68431328:T:C		PP1_Supporting
+chr1:68438212:T:C	PM3_Moderate,PP4_Supporting	PM3_Strong,PP4_Moderate
+chr1:68438946:T:TCCA	PM3_Strong,PP4_Supporting	PM3_VeryStrong,PP4_Moderate
+chr1:68439081:C:A	PM3_Moderate	PM3_Strong
+chr1:68444593:C:G	PM3_Supporting	PM3_Moderate
+chr1:68448653:A:G	PM3_Moderate	PM3_VeryStrong
+chr20:44406132:G:A		PP4_Moderate
+chr21:34880559:C:A	PP1_Supporting	
+chr21:34886914:T:G	PS4_Supporting	PS4_Moderate
+chr2:203870886:C:T	PP4_Supporting,PS4_Moderate	PS4_Strong
+chr2:203870892:A:G	PP4_Supporting,PS4_Moderate	PS4_Strong
+chr7:44145608:A:T	PP4_Supporting	PP4_Moderate
+chr7:44145620:C:T		PP1_Supporting
+chr7:44145621:G:T	PP1_Moderate	PP1_Strong,PP4_Supporting,PS4_Moderate
+chr7:44145630:C:T	PP1_Moderate	PP1_Strong
+chr7:44145639:A:G		PP1_Supporting
+chr7:44146472:T:G		PP1_Supporting
+chr7:44149811:T:C	PP4_Supporting	PP1_Moderate
+chr7:44149976:C:T		BS3_Supporting
+chr7:44150973:G:C	PP4_Supporting	PP4_Moderate
+chr7:44150982:G:A	PS4_Moderate	PP1_Supporting,PP4_Moderate,PS4_Strong
+chr7:44151065:T:C		PP1_Moderate
+chr7:44153363:G:T		PS4_Moderate
+chrX:135985639:G:A		BS2_Strong
+chrX:153690452:C:A	PP4_Supporting	PP4_Strong
+chrX:153691466:G:A	BS2_Strong	
+chrX:154032241:G:A		BP5_Supporting
+chrX:154032319:G:A		PP4_Supporting,PS4_Strong

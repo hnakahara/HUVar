@@ -125,6 +125,10 @@ class GeneThresholds:
 MIN_GRPMAX_ALLELES: dict[str, tuple[int, int]] = {
     "CDH1": (5, 2000), "MYOC": (5, 2000), "CYP1B1": (5, 2000), "RUNX1": (5, 2000),
     "F8": (5, 0), "F9": (5, 0),
+    # DDX41 (GN159): "any general continental population dataset with >= 2,000
+    # alleles tested and variant present in >= 5 alleles"; DDC (GN163): "any
+    # continental population in gnomAD ... with >2000 alleles".
+    "DDX41": (5, 2000), "DDC": (0, 2000),
 }
 
 

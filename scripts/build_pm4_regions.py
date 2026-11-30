@@ -227,6 +227,31 @@ _CURATED: dict[str, list[tuple[str, list, list]]] = {
     "RAG1": [("deletion_content", "yes", None)],
     "RAG2": [("deletion_content", "yes", None)],
     "IL2RG": [("deletion_content", "yes", None)],
+    # Specifications Released after the 2026-06-05 snapshot (cspec_api, Nov 2026):
+    #  * CEP290 (GN226): length change "that leads to loss of at least one
+    #    conserved residue (PhyloP>2.0) or insertion ... adjacent to at least one
+    #    conserved residue" (Moderate >= 2 aa, Supporting 1 aa).
+    #  * DNAH5 (GN134): same conservation rule; stop-loss PM4_Supporting; "PM4 is
+    #    mutually exclusive with PVS1 and PP3".
+    #  * DDX41 (GN159): in-frame indels "Do not use"; stop-loss substitutions and
+    #    in-frame indels at the stop codon PM4 (TAILVAR >= 0.70 for all modelled
+    #    stop-codon substitutions).
+    #  * PAX6 (GN162): "extension variants will be scored under PVS1" -> no PM4
+    #    for stop-loss.
+    "CEP290": [("conserved_phylop", "2.0", None)],
+    "DNAH5": [
+        ("conserved_phylop", "2.0", None),
+        ("stoploss", "supporting", None),
+        ("excludes", "PVS1,PP3", None),
+    ],
+    # DDX41 PM4 decision tree: "In-frame insertion-deletion including stop codon"
+    # -> PM4 (the stop codon is codon 623).
+    "DDX41": [
+        ("moderate", [], [623]),
+        ("region_default", "not_met", None),
+        ("stoploss", "moderate", None),
+    ],
+    "PAX6": [("stoploss", "not_applicable", None)],
 }
 
 

@@ -13,10 +13,10 @@
     "@type": "AssertionMethod",
     "url": "https://cspec.genome.network/cspec/SequenceVariantInterpretation/id/267019563"
   },
-  "cspecStatus": "Pilot Rules In Prep",
-  "currentStatus": "Pilot Rules In Prep",
+  "cspecStatus": "Pilot Rules Submitted",
+  "currentStatus": "Pilot Rules Submitted",
   "label": "ClinGen Congenital Heart Disease  Expert Panel Specifications to the ACMG/AMP Variant Interpretation Guidelines for NKX2-5 Version 1.0",
-  "lastUpdated": "2026-11-09T16:02:50.794Z",
+  "lastUpdated": "2026-11-20T16:02:14.535Z",
   "ruleSets": [
     {
       "@id": "https://cspec.genome.network/cspec/api/RuleSet/id/267019572",

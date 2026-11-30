@@ -13,10 +13,10 @@
     "@type": "AssertionMethod",
     "url": "https://cspec.genome.network/cspec/SequenceVariantInterpretation/id/1414229270"
   },
-  "cspecStatus": "Classification Rules Submitted",
-  "currentStatus": "Classification Rules Submitted",
+  "cspecStatus": "Pilot Rules In Prep",
+  "currentStatus": "Pilot Rules In Prep",
   "label": "ClinGen Albinism  Expert Panel Specifications to the ACMG/AMP Variant Interpretation Guidelines for TYR Version 1.0",
-  "lastUpdated": "2026-11-09T15:34:49.766Z",
+  "lastUpdated": "2026-11-17T20:08:46.183Z",
   "ruleSets": [
     {
       "@id": "https://cspec.genome.network/cspec/api/RuleSet/id/1414229279",

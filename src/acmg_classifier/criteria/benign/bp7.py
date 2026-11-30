@@ -135,6 +135,16 @@ class BP7Evaluator(CriterionEvaluator):
         splice_cutoff = self._spec.bp7_splice_cutoff(pc.gene_symbol)
         splice_cutoff = splice_cutoff if splice_cutoff is not None else 0.10
         if pc.consequence == ConsequenceType.SYNONYMOUS:
+            from acmg_classifier.criteria import exon_edges
+            window = exon_edges.BP7_SYNONYMOUS_EDGE.get(pc.gene_symbol or "")
+            if window is not None:
+                edge = exon_edges.exon_edge_hit(annotation.rule_consequence or pc, window)
+                if edge:
+                    return CriteriaResult.not_met(
+                        ACMGCriterion.BP7,
+                        f"{pc.gene_symbol}: synonymous variant in the {edge} "
+                        "(splice region; not eligible for BP7 per VCEP)",
+                    )
             if _splice_benign(annotation, splice_cutoff):
                 blocked = self._conservation_block(variant, pc.gene_symbol)
                 if blocked:

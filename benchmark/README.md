@@ -11,6 +11,13 @@ The input VCFs of the eRepo benchmark are distributed in [`inputs/`](../inputs):
 |---|---|---|
 | `inputs/erepo_hg38_may_2026.vcf` | 11,545 records | eRepo variants (snapshot of 28 May 2026) converted to GRCh38 with TransVar; `ID`/`INFO NAME` = `GENE:HGVSc` |
 | `inputs/erepo_hg19_may_2026.vcf` | 11,574 records | the same on GRCh37 |
+| `inputs/erepo_hg38_nov_2026.vcf` | 13,571 records | eRepo download of 30 November 2026 (`inputs/erepo-tabbed_2026-11-30.tsv.gz`), built from the Allele Registry genomic HGVS with `prepare/build_erepo_inputs.py`; report in `inputs/erepo-original_nov_2026.csv` |
+| `inputs/erepo_hg19_nov_2026.vcf` | 13,570 records | the same on GRCh37 |
+
+The run scripts use the November 2026 VCFs by default (`SNAPSHOT=may_2026` selects the
+manuscript snapshot). The changes between the two snapshots are summarised in
+[`snapshot_nov_2026/`](snapshot_nov_2026/README.md); `resources/<assembly>/erepo_*` now hold the
+November 2026 snapshot (the May versions are in the git history).
 
 Records that TransVar converted incorrectly were corrected from the genomic HGVS expression
 of the ClinGen Allele Registry provided with each eRepo record (`prepare/vcffix_hg38.tsv`,

@@ -33,6 +33,17 @@ parser.add_argument(
     help="HUVar resources/shared/disease_prevalence.tsv (BS2 applicability per gene)"
 )
 
+parser.add_argument(
+    "--vcf",
+    default=None,
+    help="Benchmark VCF (default: <up>/erepo_hg19_may_2026.vcf)"
+)
+parser.add_argument(
+    "--original",
+    default=None,
+    help="eRepo report in the benchmark CSV format (default: <up>/erepo-original.csv)"
+)
+
 args = parser.parse_args()
 
 UP = args.up
@@ -90,8 +101,8 @@ def chrom_key(vid):
     return int(c) if c.isdigit() else 99
 
 # ---- read and match ----
-orig = pd.read_csv(f"{UP}/erepo-original.csv")
-vcf  = pd.read_csv(f"{UP}/erepo_hg19_may_2026.vcf", sep='\t', comment='#', header=None,
+orig = pd.read_csv(args.original or f"{UP}/erepo-original.csv")
+vcf  = pd.read_csv(args.vcf or f"{UP}/erepo_hg19_may_2026.vcf", sep='\t', comment='#', header=None,
                    names=['CHROM','POS','ID','REF','ALT','QUAL','FILTER','INFO'], dtype=str)
 
 orig['key'] = orig['Gene'].map(norm).str.upper() + '|' + orig['HGVSc'].map(norm)

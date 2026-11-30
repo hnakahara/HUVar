@@ -1,21 +1,17 @@
 Criteria Specification
 ClinGen DICER1 and miRNA-Processing Gene Expert Panel Specifications to the ACMG/AMP
-Variant Interpretation Guidelines for DICER1 Version 1.4
+Variant Interpretation Guidelines for DICER1 Version 1.5
 Affiliation: DICER1 and miRNA-Processing Gene VCEP
 Type: Tavtigian et.al., 2020 - Bayesian adaptation of Richards et.al., 2015
-Description : 1.4 Release: 1. Updated C Spec specifications type to Tavtigian points based system as
-allowed in the latest C Spec release in order to appropriately reflect the classification schema the VCEP
-has used from the start and to remove the irrelevant criteria combinations at the bottom of the page. 2.
-PP3/BP4: Changed REVEL cutoffs to 3 decimal points to avoid ambiguity regarding rounding. 1.3 Release:
-1. BA1/BS1/PM2 Clarification: In light of the recent release of gnomAD v4.0.0 without a (non-cancer) filter,
-removed the (non-cancer) text and added the following clarifying instruction: "In general, the most
-recent/most comprehensive gnomAD version should be used." 2. Criteria Combination Clarification: Added
-a general comment to the C Spec asking users to disregard the "Rules for Combining Criteria" section and
-instead use the "Evidence Criteria Combinations" table.
-Version : 1.4
-Released : 7/8/2025
-DOI : 10.5281/zenodo.21421619
+Description : Provides clarification about PVS1 weighting for canonical splice variants when in silico
+predictors predict a splice impact other than exon-skipping. (Clarifying edits made to PVS1 text and
+decision tree)
+Version : 1.5
+Released : 11/25/2026
 Release Notes :
+1.5.0 Notes:
+Added clarifying edits to PVS1 (text and downloadable decision tree) for situations in which canonical
+splice variants are predicted by in silico tools to have an impact other than exon skipping.
 1.4.0 Notes:
 1. Updated C Spec specifications type to Tavtigian points based system as allowed in the latest C Spec
 release in order to appropriately reflect the classification schema the VCEP has used from the start and to
@@ -45,11 +41,13 @@ General Comments:
 For more information, please see our open access publication:
 https://www.hindawi.com/journals/humu/2023/9537832/
 
-Gene: DICER1 (HGNC:17098) 
-Transcripts:
-NM_177438.2
+Gene: DICER1 (HGNC:17098) 
 
 HGNC Name: dicer 1, ribonuclease III
+
+Transcripts:
+NM_177438.2
+
 Disease:
 DICER1-related tumor
 predisposition
@@ -71,20 +69,41 @@ Caveats:
 • Use caution with splice variants that are predicted to lead to exon skipping but leave
 the remainder of the protein intact.
 • Use caution in the presence of multiple transcripts.
+VCEP
+If PVS1 is applied at any strength, PP3 should not be applied.
+Specifications:
+If PVS1 is applied at full strength, PS3 should not be applied.
+If PVS1_Strong is applied, PS3 should be capped at Moderate.
 
 Very Strong
 Follow SVI guidance, using DICER1-specific information. Per the PVS1 workflow guidance
 provided in Tayoun et al. 20181, the following will apply:
 Nonsense or frameshift variants:
-PVS1 applies to variants predicted to result in nonsense-mediated decay (NMD); the
-predicted NMD cutoff for DICER1 occurs at p.Pro1850.
-PVS1_Moderate applies to variants resulting in protein truncation 3’ of this cutoff
-Canonical splice variants (+/- 1,2 intronic positions): PVS1 applies with the following
-exceptions:
+PVS1 applies to variants predicted to result in nonsense-mediated decay (NMD);
+the predicted NMD cutoff for DICER1 occurs at p.Pro1850.
+PVS1_Moderate applies to variants resulting in protein truncation 3’ of this
+cutoff
+Canonical splice variants (+/- 1,2 intronic positions) resulting in exon skipping:
+PVS1 applies with the following exceptions:
 Exon 10 SDS/SAS: PVS1_Strong (in-frame but exon includes >10% protein)
-Exons 5, 15, 18, 22 SDS/SAS: PVS1_Moderate (in-frame and each <10% of protein)
+Exons 5, 15, 18, 22 SDS/SAS: PVS1_Moderate (in-frame and each <10% of
+protein)
 Exon 27 SAS: PVS1_Moderate (final exon)
 Exon 1: no criteria (non-coding)
+NOTE: Exon-skipping should not be blindly assumed. Curators should use
+RNA evidence and in silico splice predictors to influence PVS1 weighting. When
+
+another splice impact in predicted (e.g., use of cryptic splice site), PVS1 should
+be upgraded or downgraded, taking into account the strength of the prediction
+and the following principles:
+Out of frame impact expected to result in NMD (NMD cutoff p.Pro1850):
+PVS1 (cap at PVS1_Strong if upgrade to PVS1 rests solely on in-silico
+prediction)
+Out of frame impact NOT expected to result in NMD (NMD cutoff
+p.Pro1850): PVS1_Strong if removes >10% (193 AAs) of protein;
+PVS1_Moderate if removes <10% of protein.
+In frame impact: PVS1_Strong if removes >10% (193 AAs) of protein;
+PVS1_Moderate if removes <10% of protein.
 Variants that disrupt the translation start site (p.M1?): no criteria applied given p.M1
 is not highly conserved, there are three in-frame possible alternate start codons
 (p.Met11, p.Met17, p.Met24), and multiple lab cases of p.Met1? without DICER1
@@ -92,8 +111,7 @@ phenotype. SDS = splice donor site; SAS = splice acceptor site. Refer to PS3 wei
 guidelines when a variant meets criterion for application of both PVS1 and PS3. A
 disease-specific PVS1 decision tree incorporating the above bullets is also included at
 the end of this document as an additional curation tool.
-
-Default
+Default
 8
 Point
 Value:
@@ -119,7 +137,8 @@ validation threshold = last 3 nucleotides of exon through intronic position
 (acceptor sites))
 
 Strong
-For same AA change, must confirm there is no difference in splicing using RNA data or insilico modeling data (concordance of MaxEntScan and SpliceAI). For non-canonical intronic
+
+For same AA change, must confirm there is no difference in splicing using RNA data or insilico modeling data (concordance of MaxEntScan and SpliceAI). For non-canonical intronic
 splicing variants at same nucleotide should have equal or worse splicing impact. This rule
 code can only be used to compare variants asserted as pathogenic by the ClinGen DICER1
 VCEP. Likely pathogenic changes do not apply.
@@ -135,8 +154,7 @@ Original ACMG
 Summary
 De novo (both maternity and paternity confirmed) in a patient with the disease and no
 family history.
-
-Note: Confirmation of paternity only is insufficient. Egg donation, surrogate motherhood,
+Note: Confirmation of paternity only is insufficient. Egg donation, surrogate motherhood,
 errors in embryo transfer, etc. can contribute to non-maternity.
 VCEP
 De novo points should be tallied using the simplified table for tallying
@@ -164,7 +182,8 @@ Modification Strength
 Type:
 
 Moderate
-≥1 but less than 2 de novo points
+
+≥1 but less than 2 de novo points
 Default
 2
 Point
@@ -182,8 +201,7 @@ Modification Strength
 Type:
 
 PS3
-
-Original ACMG
+Original ACMG
 Summary
 Well-established in vitro or in vivo functional studies supportive of a damaging effect on
 the gene or gene product.
@@ -209,7 +227,8 @@ Type:
 Moderate
 RNA assay shows in-frame splicing impact with change in protein length <193 residues
 AND RNase IIIb domain not disrupted.
-Default
+
+Default
 2
 Point
 Value:
@@ -227,8 +246,7 @@ Modification Disease-specific,Strength
 Type:
 
 PS4
-
-Original ACMG
+Original ACMG
 Summary
 The prevalence of the variant in affected individuals is significantly increased compared to
 the prevalence in controls.
@@ -255,7 +273,8 @@ under assessment). Of note, DICER1 tumors that consistently or
 occasionally follow a classical 2- hit hypothesis (i.e. LOF of both
 alleles) are exempt from this caveat. For example, identification of a
 somatic pathogenic non-hotspot DICER1 variant in pineoblastoma2,
-pituitary blastoma3, and lung cysts or cystic nephroma lacking
+
+pituitary blastoma3, and lung cysts or cystic nephroma lacking
 mesenchymal cells4,5 should not exclude the proband from PS4.
 
 Strong
@@ -270,12 +289,10 @@ Type:
 Moderate
 2 – 3.5 phenotype points
 Default
+2
 Point
 Value:
-
-2
-
-Modification Strength
+Modification Strength
 Type:
 
 Supporting
@@ -303,7 +320,7 @@ Value:
 Modification Disease-specific
 Type:
 
-Supporting
+Supporting
 Putative missense variants at residues in the RNase IIIb domain (p.Y1682 – p.S1846),
 besides the metal ion-binding residues (see PM1).
 Default
@@ -319,8 +336,7 @@ Summary
 Absent from controls (or at extremely low frequency if recessive) in Exome Sequencing
 Project, 1000 Genomes or Exome Aggregation Consortium.
 Caveat: Population data for indels may be poorly called by next generation sequencing.
-
-VCEP
+VCEP
 In general, the most recent/most comprehensive gnomAD version should
 Specifications:be used.
 
@@ -347,7 +363,8 @@ Autosomal dominant.
 PM4
 Original ACMG
 Summary
-Protein length changes due to in-frame deletions/insertions in a non-repeat region or stoploss variants.
+
+Protein length changes due to in-frame deletions/insertions in a non-repeat region or stoploss variants.
 
 Moderate
 In-frame indels with a residue within the RNase IIIb domain (p.Y1682 – p.S1846).
@@ -362,11 +379,9 @@ Supporting
 In-frame indels outside of the RNase IIIb domain (p.Y1682 – p.S1846) and repeat regions
 (p.D606-p.D609; p.E1418-p.E1420; p.E1422-p.E1425).
 Default
-Point
-
 1
-
-Value:
+Point
+Value:
 Modification Strength
 Type:
 
@@ -392,7 +407,8 @@ Moderate
 Missense variant under evaluation should have equal or worse Grantham score. Splicing
 should be ruled out with either RNA data or agreement in splicing predictors (MaxEntScan
 and SpliceAI) that show no splicing effects. The other variant must be interpreted as
-pathogenic by the ClinGen DICER1 VCEP. Likely pathogenic changes do not apply. This rule
+
+pathogenic by the ClinGen DICER1 VCEP. Likely pathogenic changes do not apply. This rule
 cannot be applied in combination with PM1 or PS1.
 Default
 2
@@ -410,7 +426,7 @@ Not Applicable
 Comments:
 Combined with PS2. Use PS2 instead of PM6.
 
-PP1
+PP1
 Original ACMG
 Summary
 Co-segregation with disease in multiple affected family members in a gene definitively
@@ -434,9 +450,11 @@ Type:
 Moderate
 5 – 6 meioses across ≥1 family
 Default
-2
 Point
-Value:
+
+2
+
+Value:
 Modification Strength
 Type:
 
@@ -452,8 +470,7 @@ Type:
 PP2
 Original ACMG
 Summary
-
-Missense variant in a gene that has a low rate of benign missense variation and where
+Missense variant in a gene that has a low rate of benign missense variation and where
 missense variants are a common mechanism of disease.
 
 Not Applicable
@@ -480,9 +497,9 @@ considered for variants outside the MES validation threshold, as MES is not
 capable of predicting native splice site impact for such variants. (MES
 validation threshold = last 3 nucleotides of exon through intronic position
 +6 (donor sites); intronic position -20 through first 3 nucleotides of exon
-(acceptor sites))
+(acceptor sites)). Do not apply PP3 if PVS1 is applied at any strength.
 
-Supporting
+Supporting
 For missense variants, REVEL score ≥ 0.750 OR agreement in splicing predictors predict
 splicing effects. For splicing variants, concordance of MaxEntScan and SpliceAI.
 Default
@@ -498,7 +515,7 @@ Summary
 Patient’s phenotype or family history is highly specific for a disease with a single genetic
 etiology.
 
-Supporting
+Supporting
 Somatic tumor testing identifies somatic hotspot second hit and no additional somatic LOF
 variants. Tumor testing6 of a neoplasm with known DICER1 association in a proband who
 carries the germline variant under evaluation reveals the following:
@@ -524,7 +541,8 @@ Reputable source recently reports variant as pathogenic, but the evidence is not
 to the laboratory to perform an independent evaluation.
 
 Not Applicable
-This criterion is not for use as recommended by the ClinGen Sequence Variant
+
+This criterion is not for use as recommended by the ClinGen Sequence Variant
 Interpretation VCEP Review Committee.
 
 PubMed : 29543229 
@@ -541,8 +559,7 @@ Specifications:be used.
 Stand Alone
 Frequency >0.003 (0.3%) in gnomAD subpopulations. Subpopulations must have >2,000
 alleles tested and a minimum of 5 alleles present.
-
-Default
+Default
 Not Applicable
 Point
 Value:
@@ -568,7 +585,8 @@ Modification Disease-specific
 Type:
 
 BS2
-Original ACMG
+
+Original ACMG
 Summary
 Observed in a healthy adult individual for a recessive (homozygous), dominant
 (heterozygous), or X-linked (hemizygous) disorder, with full penetrance expected at an
@@ -586,7 +604,7 @@ Value:
 Modification Disease-specific
 Type:
 
-Supporting
+Supporting
 10+ unrelated females from a single source are tumor-free through age 50 (caveat: ratio
 of BS2-eligible females to PS4-eligible probands must be ≥ 10:1) OR 2+ observations of
 homozygosity in individuals lacking clinical information
@@ -611,7 +629,8 @@ functional studies.
 Strong
 For intronic or synonymous variants, no splicing impact observed via RNA assay. (Should
 be observed more than once.)
-Default
+
+Default
 -4
 Point
 Value:
@@ -630,8 +649,7 @@ Modification Disease-specific
 Type:
 
 BS4
-
-Original ACMG
+Original ACMG
 Summary
 Lack of segregation in affected members of a family.
 Caveat: The presence of phenocopies for common phenotypes (i.e. cancer, epilepsy) can
@@ -657,7 +675,9 @@ Missense variant in a gene for which primarily truncating variants are known to 
 disease.
 
 Not Applicable
-Comments:
+
+Comments:
+
 This rule code does not apply to this gene, as truncating variants account
 for only a portion of disease-causing variants.
 
@@ -671,12 +691,10 @@ Supporting
 ≥1 observation in trans with P/LP DICER1 variant or ≥3 observations in cis or phase
 unknown with 2+ different P/LP DICER1 variants.
 Default
+-1
 Point
 Value:
-
--1
-
-Modification Disease-specific
+Modification Disease-specific
 Type:
 
 BP3
@@ -703,7 +721,8 @@ impact to consensus splice sites, SpliceAI scores alone should be
 considered for variants outside the MES validation threshold, as MES is not
 capable of predicting native splice site impact for such variants. (MES
 validation threshold = last 3 nucleotides of exon through intronic position
-+6 (donor sites); intronic position -20 through first 3 nucleotides of exon
+
++6 (donor sites); intronic position -20 through first 3 nucleotides of exon
 (acceptor sites))
 
 Supporting
@@ -718,8 +737,7 @@ Modification Disease-specific
 Type:
 
 BP5
-
-Original ACMG
+Original ACMG
 Summary
 Variant found in a case with an alternate molecular basis for disease.
 
@@ -750,7 +768,7 @@ A synonymous variant for which splicing prediction algorithms predict no impact 
 splice consensus sequence nor the creation of a new splice site AND the nucleotide is not
 highly conserved.
 
-Supporting
+Supporting
 Silent variant OR Intronic variant at or beyond +7 to -21 positions OR Other intronic or
 non-coding variant if the variant is the reference nucleotide in ≥1 primate and/or ≥4
 mammalian species. Caveat: Variant must meet BP4 to apply BP7
@@ -762,8 +780,7 @@ Modification General recommendation
 Type:
 
 Point Based Variant Classification Categories
-
-Category
+Category
 
 Point
 Ranges
@@ -795,19 +812,20 @@ least 2 benign evidence codes are applied AND PM2_Supporting is the only pathoge
 applied.
 
 Files & Images
-PVS1: Decision Tree Guide for PVS1 
+PVS1 Decision Tree: Graphical, flow-chart representation of PVS1 weighting based on Tayoun et al.
+
 PP4 Flowchart and Second Hits: Flowchart for application of PP4 and table of qualifying, previously
 reported somatic second hits.
-
-Phenotype Table: Phenotypes specificity table for use with PS4, PS2, PP1, PP4, BS4
-
-Table for Tallying Proband Points: Table for tallying points for PS4 and PS2. Use in conjunction with
-Phenotype Table.
 
 Evidence Criteria Combinations: Modified Bayesian point system for variants with conflicting
 evidence codes. Adapted from Tables 2 and 3 of Tavtigian et al. 2020 (PMID: 32720330)
 
-References
+Phenotype Table: Phenotypes specificity table for use with PS4, PS2, PP1, PP4, BS4
+
+Table for Tallying Proband Points: Table for tallying points for PS4 and PS2. Use in conjunction with
+Phenotype Table.
+
+References
 1.
 
 Abou Tayoun AN Pesaran T et al. Recommendations for interpreting the loss of function PVS1
@@ -825,7 +843,7 @@ de Kock L Sabbaghian N et al. Pituitary blastoma: a pathognomonic feature of ger
 mutations. Acta Neuropathol (2014) 128 (1) p. 111-22. 10.1007/s00401-014-1285-z
 24839956 
 
-4.
+4.
 
 Wagh PK Gardner MA et al. Cell- and developmental stage-specific Dicer1 ablation in the lung
 epithelium models cystic pleuropulmonary blastoma. J Pathol (2015) 236 (1) p. 41-52.
@@ -853,7 +871,7 @@ mutations. Mod Pathol (2018) 31 (1) p. 169-178. 10.1038/modpathol.2017.100 28862
 de Kock L Wu MK et al. Ten years of DICER1 mutations: Provenance, distribution, and associated
 phenotypes. Hum Mutat (2019) 40 (11) p. 1939-1953. 10.1002/humu.23877 31342592 
 
-9.
+9.
 
 Wu MK Sabbaghian N et al. Biallelic DICER1 mutations occur in Wilms tumours. J Pathol (2013)
 230 (2) p. 154-64. 10.1002/path.4196 23620094 

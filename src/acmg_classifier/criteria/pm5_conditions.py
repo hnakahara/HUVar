@@ -92,6 +92,16 @@ SPLICE: dict[str, tuple[float, str, str]] = {
     # LQTS VCEP (KCNQ1): "SpliceAI must be used to examine both variants for
     # similar predicted effect or lack of effect on splicing (SpliceAI delta <0.2)"
     "KCNQ1": (0.20, "both", "max"),
+    # CEP290 (GN226): "SpliceAI scores should be <0.20 for both the variant under
+    # curation and the comparison variant".
+    "CEP290": (0.20, "both", "max"),
+    # DNAH5 (GN134): "neither ... predicted to cause a splicing defect (SpliceAI
+    # scores <0.1) or ... both ... predicted to cause a splicing defect (SpliceAI
+    # scores >0.2)".
+    "DNAH5": (0.0, "both", "lowhigh"),
+    # PAX6 (GN162): "predicted impact to splicing should match the informative
+    # variant" (same SpliceAI band).
+    "PAX6": (0.0, "both", "category"),
 }
 
 # + CYP1B1 "must meet PP3", AIPL1 "confirm the applicability of PP3" (general text).
@@ -107,6 +117,9 @@ REQUIRES_PP3: frozenset[str] = frozenset({"MLH1", "MSH2", "MSH6", "PMS2", "RPGR"
 PS1_SPLICE: dict[str, tuple[float, str]] = {
     "TP53": (0.20, "max"), "MYOC": (0.20, "le"), "RUNX1": (0.20, "le"),
     "OTC": (0.20, "le"), "IDUA": (0.10, "max"), "ATM": (0.20, "max"),
+    # DDX41 (GN159): "For missense variants, RNA data or agreement in splicing
+    # predictor show no impact on splicing" (SpliceAI <= 0.1).
+    "DDX41": (0.10, "le"),
 }
 
 REVEL_MIN: dict[str, float] = {
@@ -122,7 +135,9 @@ GRANTHAM_SUPPORTING: frozenset[str] = frozenset({"GCK", "HNF1A", "HNF4A"})
 # defect (score <= 0.1)"). gene -> highest SpliceAI max delta allowed for the
 # comparison variant. Checked with the precomputed SpliceAI files (runs that use
 # SpliceAI); a comparator without a score is kept and the evidence says so.
-PS1_COMPARATOR_SPLICE_MAX: dict[str, float] = {"GUCY2D": 0.10, "AIPL1": 0.10}
+# CEP290 (GN226): "SpliceAI must be used to ensure comparison variant is not
+# causing a splicing defect (score <=0.1 indicates no likely defect)".
+PS1_COMPARATOR_SPLICE_MAX: dict[str, float] = {"GUCY2D": 0.10, "AIPL1": 0.10, "CEP290": 0.10}
 
 PARALOG_SUPPORTING: frozenset[str] = frozenset({"SCN1A", "SCN2A", "SCN3A", "SCN8A"})
 
@@ -166,12 +181,17 @@ def splice_ok(gene: str, value: float | None, side: str,
         return value < cutoff
     if mode == "le":
         return value <= cutoff
+    if mode == "lowhigh" and side == "candidate":
+        # A candidate between the two bands can never match either rule.
+        return not (0.1 <= value <= 0.2)
     if side == "candidate":
         return None  # paired modes are judged on the comparator
     if other is None:
         return None
     if mode == "category":
         return _band(value) == _band(other)
+    if mode == "lowhigh":
+        return (value < 0.1 and other < 0.1) or (value > 0.2 and other > 0.2)
     if mode == "relative":
         return abs(value - other) <= cutoff
     return None

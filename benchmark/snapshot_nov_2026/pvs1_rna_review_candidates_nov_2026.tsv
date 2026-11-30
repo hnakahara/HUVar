@@ -1,0 +1,10 @@
+gene	hgvs_c	strength	eRepo_code	approval_date	erepo_url	decision
+DNAH5	c.12706-1G>C	VeryStrong	PVS1	2026-11-23	https://erepo.genome.network/evrepo/ui/classification/7e7d2d57-9634-4690-b9cd-9e7e699b30a4	added to pvs1_rna_list.tsv
+DDX41	c.435-2_435-1delinsCA	VeryStrong	PVS1	2026-11-25	https://erepo.genome.network/evrepo/ui/classification/ac9f5df1-cd9d-4c1f-a912-8f9e191bb399	added to pvs1_rna_list.tsv
+ATM	c.2251-4A>G	Supporting	PVS1_Supporting	2026-08-04	https://erepo.genome.network/evrepo/ui/classification/6703f51f-9e06-4d13-83d2-e9362e8074b9	added to pvs1_rna_list.tsv
+PAX6	c.375C>A	Moderate	PVS1_Moderate	2026-09-02	https://erepo.genome.network/evrepo/ui/classification/6f78021a-7d54-4c4f-8b7c-5a8af0e30f20	added to pvs1_rna_list.tsv
+SLC6A8	c.1566+1G>A	Moderate	PVS1_Moderate	2026-09-15	https://erepo.genome.network/evrepo/ui/classification/9962f574-90c6-4460-a4a7-cb948df47695	not added: no RNA study (PVS1_Moderate from splice prediction); normal rules
+DNAH5	c.2052+3G>T	VeryStrong	PVS1	2026-11-23	https://erepo.genome.network/evrepo/ui/classification/52e514bd-312e-410e-a081-f4737fdda03b	added to pvs1_rna_list.tsv
+ATM	c.2838+9C>G	VeryStrong	PVS1	2026-08-04	https://erepo.genome.network/evrepo/ui/classification/09d7112c-0f6a-4a1d-8de7-f907fb2bb203	added to pvs1_rna_list.tsv
+BRCA1	c.442-?_547+?(2)	VeryStrong	PVS1	2026-11-20	https://erepo.genome.network/evrepo/ui/classification/9345141e-a97d-454d-bacc-e2d285ca84d0	added to pvs1_rna_list.tsv
+BRCA1	c.671-1G>C	Moderate	PVS1_Moderate	2026-09-21	https://erepo.genome.network/evrepo/ui/classification/31c465e1-e0e0-46aa-a6a7-06fa0dbe0e1a	not added: RNA from tumour tissue only, not counted by the VCEP; normal rules

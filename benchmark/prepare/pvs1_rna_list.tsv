@@ -12,7 +12,7 @@ MSH2	c.211G>C	VeryStrong	PVS1	RNA study cited as the basis of PVS1	https://erepo
 TP53	c.802+1G>A	VeryStrong	PVS1	labelled PVS1 (RNA) in the eRepo	https://erepo.genome.network/evrepo/ui/classification/e5597807-7124-425a-b33a-5c6af85c5edc
 BRCA2	c.8023A>G	VeryStrong	PVS1	labelled PVS1 (RNA) in the eRepo	https://erepo.genome.network/evrepo/ui/classification/a635e51b-a3d1-4c44-b83f-c8e9bad4ccaf
 ITGA2B	c.1753-1G>A	Moderate	PVS1_Moderate	RNA study cited as the basis of PVS1	https://erepo.genome.network/evrepo/ui/classification/1c74ac97-1747-4813-b418-f5e4beeb8a1a
-CDH1	c.1137+1del	VeryStrong	PVS1	RNA study cited as the basis of PVS1	https://erepo.genome.network/evrepo/ui/classification/aba22350-eead-47f1-98cf-0044d77a26d6
+CDH1	c.1137+1delG	VeryStrong	PVS1	RNA study cited as the basis of PVS1	https://erepo.genome.network/evrepo/ui/classification/aba22350-eead-47f1-98cf-0044d77a26d6
 PMS2	c.989-2A>G	Strong	PVS1_Strong	RNA study cited as the basis of PVS1	https://erepo.genome.network/evrepo/ui/classification/71e03c69-957f-4ab5-b5e3-096244624d40
 BRCA1	c.212+3A>G	VeryStrong	PVS1	labelled PVS1 (RNA) in the eRepo	https://erepo.genome.network/evrepo/ui/classification/b2402846-e923-4f48-9ac2-a6a097c7e175
 BMPR2	c.968-5A>G	VeryStrong	PVS1	RNA study cited as the basis of PVS1	https://erepo.genome.network/evrepo/ui/classification/cc7890de-9825-43e3-9d6e-06fe2b6a8c9d
@@ -156,3 +156,49 @@ GAA	c.2040G>A	Moderate	PVS1_Moderate	RNA study cited as the basis of PVS1 (manua
 GAA	c.2647-20T>G	Moderate	PVS1_Moderate	RNA study cited as the basis of PVS1 (manually reviewed; added)	https://erepo.genome.network/evrepo/ui/classification/d59a5718-400d-429b-b0c7-76d9575f14e6
 ITGA2B	c.2828C>T	Moderate	PVS1_Moderate	RNA study cited as the basis of PVS1 (manually reviewed; added)	https://erepo.genome.network/evrepo/ui/classification/ce86ee19-e837-476c-a8d2-a2a161f0de9a
 RPGR	c.1245+3A>G	VeryStrong	PVS1	RNA study cited as the basis of PVS1 (manually reviewed; added)	https://erepo.genome.network/evrepo/ui/classification/b1d43c35-e33b-4495-95aa-da1342c081f2
+BRCA1	c.5406+5G>T	Strong	PVS1_Strong	labelled PVS1 (RNA) in the eRepo (Nov 2026 snapshot, automatic)	https://erepo.genome.network/evrepo/ui/classification/0b689f3c-adea-484b-9fbd-ed38fa8c1b08
+F9	c.405A>C	Strong	PVS1_Strong	labelled PVS1 (RNA) in the eRepo (Nov 2026 snapshot, automatic)	https://erepo.genome.network/evrepo/ui/classification/a36afd07-fcee-4ed4-a0ce-6b13cf9a7bfa
+BRCA1	c.5333-6T>G	VeryStrong	PVS1	labelled PVS1 (RNA) in the eRepo (Nov 2026 snapshot, automatic)	https://erepo.genome.network/evrepo/ui/classification/f67b6f54-199b-4516-a5ff-b0aabaf1048b
+BRCA2	c.7976+5G>T	VeryStrong	PVS1	labelled PVS1 (RNA) in the eRepo (Nov 2026 snapshot, automatic)	https://erepo.genome.network/evrepo/ui/classification/8dcc8360-5fa5-4f11-8163-22494a3da622
+RPGR	c.1415-9A>G	VeryStrong	PVS1	labelled PVS1 (RNA) in the eRepo (Nov 2026 snapshot, automatic)	https://erepo.genome.network/evrepo/ui/classification/5e750ec6-9209-4a83-b4e6-aef58a51f76b
+F8	c.144-11T>G	Strong	PVS1_Strong	labelled PVS1 (RNA) in the eRepo (Nov 2026 snapshot, automatic)	https://erepo.genome.network/evrepo/ui/classification/a1b2961c-b8dc-4c4b-a993-2cd7ef1c0132
+BRCA1	c.301+1G>A	Supporting	PVS1_Supporting	labelled PVS1 (RNA) in the eRepo (Nov 2026 snapshot, automatic)	https://erepo.genome.network/evrepo/ui/classification/a22a0092-824e-4cce-a912-a6406d24ab4b
+BRCA2	c.8954-3C>G	Strong	PVS1_Strong	labelled PVS1 (RNA) in the eRepo (Nov 2026 snapshot, automatic)	https://erepo.genome.network/evrepo/ui/classification/eef34620-8b6a-4452-b381-0ecee8ee6004
+BRCA2	c.8754+4A>T	Strong	PVS1_Strong	labelled PVS1 (RNA) in the eRepo (Nov 2026 snapshot, automatic)	https://erepo.genome.network/evrepo/ui/classification/aac5921f-2648-4325-a9da-14b2443aaf1c
+BRCA2	c.516G>A	VeryStrong	PVS1	labelled PVS1 (RNA) in the eRepo (Nov 2026 snapshot, automatic)	https://erepo.genome.network/evrepo/ui/classification/bb4fcf01-da35-40c3-ad54-1f3a33abe2d6
+BRCA1	c.132C>T	VeryStrong	PVS1	labelled PVS1 (RNA) in the eRepo (Nov 2026 snapshot, automatic)	https://erepo.genome.network/evrepo/ui/classification/f4b09e6f-931d-4187-98a3-106e39e2f87c
+BRCA2	c.8486A>G	VeryStrong	PVS1	labelled PVS1 (RNA) in the eRepo (Nov 2026 snapshot, automatic)	https://erepo.genome.network/evrepo/ui/classification/898d1843-e31f-4d56-b9be-0a164e5cdd9e
+NF1	c.6820G>T	VeryStrong	PVS1	labelled PVS1 (RNA) in the eRepo (Nov 2026 snapshot, automatic)	https://erepo.genome.network/evrepo/ui/classification/c0756b65-b5be-4b10-a714-2e99f93d5afc
+NF1	c.3748C>A	VeryStrong	PVS1	labelled PVS1 (RNA) in the eRepo (Nov 2026 snapshot, automatic)	https://erepo.genome.network/evrepo/ui/classification/5ed1c46b-4796-46d1-8154-2ce5352deaf0
+NF1	c.1466A>G	VeryStrong	PVS1	labelled PVS1 (RNA) in the eRepo (Nov 2026 snapshot, automatic)	https://erepo.genome.network/evrepo/ui/classification/bfff375c-2c5d-4065-bf72-ae8dbc6a7822
+BRCA1	c.671-2A>G	Moderate	PVS1_Moderate	labelled PVS1 (RNA) in the eRepo (Nov 2026 snapshot, automatic)	https://erepo.genome.network/evrepo/ui/classification/48b28de6-0ba1-4287-b24c-89ddda50156d
+BRCA2	c.517G>T	VeryStrong	PVS1	labelled PVS1 (RNA) in the eRepo (Nov 2026 snapshot, automatic)	https://erepo.genome.network/evrepo/ui/classification/533ece66-b922-4b08-84c9-06d6ed7f8f76
+NF1	c.1061A>G	VeryStrong	PVS1	labelled PVS1 (RNA) in the eRepo (Nov 2026 snapshot, automatic)	https://erepo.genome.network/evrepo/ui/classification/c7c0b668-6f2c-4d76-88d5-5a7253bbed77
+BRCA1	c.5152+6T>G	VeryStrong	PVS1	labelled PVS1 (RNA) in the eRepo (Nov 2026 snapshot, automatic)	https://erepo.genome.network/evrepo/ui/classification/6c841cef-2e6a-4554-b474-cd06662ce00a
+BRCA1	c.301+1G>C	Supporting	PVS1_Supporting	labelled PVS1 (RNA) in the eRepo (Nov 2026 snapshot, automatic)	https://erepo.genome.network/evrepo/ui/classification/948d378a-c849-4351-b210-182d0e810ace
+BRCA2	c.9057A>G	VeryStrong	PVS1	labelled PVS1 (RNA) in the eRepo (Nov 2026 snapshot, automatic)	https://erepo.genome.network/evrepo/ui/classification/594e915c-5598-489c-977d-0cad52aead79
+BRCA2	c.8332-3C>G	Strong	PVS1_Strong	labelled PVS1 (RNA) in the eRepo (Nov 2026 snapshot, automatic)	https://erepo.genome.network/evrepo/ui/classification/5c6eded7-ed40-4d98-b214-fec39a660081
+NF1	c.3027del	VeryStrong	PVS1	labelled PVS1 (RNA) in the eRepo (Nov 2026 snapshot, automatic)	https://erepo.genome.network/evrepo/ui/classification/10252ab2-682f-4b21-b8d7-8157970a847f
+BRCA1	c.213-15A>G	VeryStrong	PVS1	labelled PVS1 (RNA) in the eRepo (Nov 2026 snapshot, automatic)	https://erepo.genome.network/evrepo/ui/classification/ac73a05d-4cfb-4f4d-8767-d468a00e4e0f
+BRCA1	c.5074G>A	Strong	PVS1_Strong	labelled PVS1 (RNA) in the eRepo (Nov 2026 snapshot, automatic)	https://erepo.genome.network/evrepo/ui/classification/b4407a53-6c03-4cda-827d-40d769122dfd
+RS1	c.52G>A	VeryStrong	PVS1	labelled PVS1 (RNA) in the eRepo (Nov 2026 snapshot, automatic)	https://erepo.genome.network/evrepo/ui/classification/04282c13-07a5-4da1-99d4-2f0d6b186202
+BRCA2	c.68-5A>G	Strong	PVS1_Strong	labelled PVS1 (RNA) in the eRepo (Nov 2026 snapshot, automatic)	https://erepo.genome.network/evrepo/ui/classification/e14a8bc7-3051-4269-bf95-220a97f347f1
+ACADVL	c.1269G>A	VeryStrong	PVS1	labelled PVS1 (RNA) in the eRepo (Nov 2026 snapshot, automatic)	https://erepo.genome.network/evrepo/ui/classification/142a9111-4aa0-4adc-bbfc-c69c7faa7696
+BRCA2	c.566A>G	VeryStrong	PVS1	labelled PVS1 (RNA) in the eRepo (Nov 2026 snapshot, automatic)	https://erepo.genome.network/evrepo/ui/classification/349e363d-bab4-4401-844c-efef434e6f57
+BRCA2	c.9052A>G	VeryStrong	PVS1	labelled PVS1 (RNA) in the eRepo (Nov 2026 snapshot, automatic)	https://erepo.genome.network/evrepo/ui/classification/1dbcd3fb-b72d-45cf-b03f-e67f4a11d3bf
+CEP290	c.6271-8T>G	VeryStrong	PVS1	labelled PVS1 (RNA) in the eRepo (Nov 2026 snapshot, automatic)	https://erepo.genome.network/evrepo/ui/classification/ba1a33aa-8c87-40f6-9a11-53346a60c4ff
+AIPL1	c.276+2T>C	VeryStrong	PVS1	labelled PVS1 (RNA) in the eRepo (Nov 2026 snapshot, automatic)	https://erepo.genome.network/evrepo/ui/classification/daf9d794-9e15-4dbc-8130-10274a216890
+F9	c.405A>T	Strong	PVS1_Strong	labelled PVS1 (RNA) in the eRepo (Nov 2026 snapshot, automatic)	https://erepo.genome.network/evrepo/ui/classification/54ffc6dc-f7fa-45af-8b00-de526a259255
+F9	c.405A>G	Strong	PVS1_Strong	labelled PVS1 (RNA) in the eRepo (Nov 2026 snapshot, automatic)	https://erepo.genome.network/evrepo/ui/classification/d6e514be-4280-40c4-b140-cfb8ac3768a5
+BRCA1	c.671-1G>T	Moderate	PVS1_Moderate	labelled PVS1 (RNA) in the eRepo (Nov 2026 snapshot, automatic)	https://erepo.genome.network/evrepo/ui/classification/49dd97b5-5b05-4190-942f-01da63a37533
+BRCA2	c.475+3A>G	VeryStrong	PVS1	labelled PVS1 (RNA) in the eRepo (Nov 2026 snapshot, automatic)	https://erepo.genome.network/evrepo/ui/classification/0b1b7e43-a1e9-484d-83e9-97427528d226
+NF1	c.204+5G>C	Strong	PVS1_Strong	labelled PVS1 (RNA) in the eRepo (Nov 2026 snapshot, automatic)	https://erepo.genome.network/evrepo/ui/classification/68b65867-6ae8-43ed-9f65-d32ccbb33cce
+NF1	c.5358G>A	VeryStrong	PVS1	labelled PVS1 (RNA) in the eRepo (Nov 2026 snapshot, automatic)	https://erepo.genome.network/evrepo/ui/classification/6f4608c1-981e-4dde-8f4a-af73a9ce4602
+NF1	c.7738+1G>A	VeryStrong	PVS1	labelled PVS1 (RNA) in the eRepo (Nov 2026 snapshot, automatic)	https://erepo.genome.network/evrepo/ui/classification/798aa8f8-518c-4940-8b77-b3e6ed3d017f
+DNAH5	c.12706-1G>C	VeryStrong	PVS1	RNA study cited as the basis of PVS1 (Nov 2026 snapshot, reviewed 2026-11-30)	https://erepo.genome.network/evrepo/ui/classification/7e7d2d57-9634-4690-b9cd-9e7e699b30a4
+DDX41	c.435-2_435-1delinsCA	VeryStrong	PVS1	RNA study cited as the basis of PVS1 (Nov 2026 snapshot, reviewed 2026-11-30)	https://erepo.genome.network/evrepo/ui/classification/ac9f5df1-cd9d-4c1f-a912-8f9e191bb399
+ATM	c.2251-4A>G	Supporting	PVS1_Supporting	RNA study cited as the basis of PVS1 (Nov 2026 snapshot, reviewed 2026-11-30)	https://erepo.genome.network/evrepo/ui/classification/6703f51f-9e06-4d13-83d2-e9362e8074b9
+PAX6	c.375C>A	Moderate	PVS1_Moderate	RNA study cited as the basis of PVS1 (Nov 2026 snapshot, reviewed 2026-11-30)	https://erepo.genome.network/evrepo/ui/classification/6f78021a-7d54-4c4f-8b7c-5a8af0e30f20
+DNAH5	c.2052+3G>T	VeryStrong	PVS1	RNA study cited as the basis of PVS1 (Nov 2026 snapshot, reviewed 2026-11-30)	https://erepo.genome.network/evrepo/ui/classification/52e514bd-312e-410e-a081-f4737fdda03b
+ATM	c.2838+9C>G	VeryStrong	PVS1	RNA study cited as the basis of PVS1 (Nov 2026 snapshot, reviewed 2026-11-30)	https://erepo.genome.network/evrepo/ui/classification/09d7112c-0f6a-4a1d-8de7-f907fb2bb203
+BRCA1	c.442-?_547+?(2)	VeryStrong	PVS1	RNA study cited as the basis of PVS1 (Nov 2026 snapshot, reviewed 2026-11-30)	https://erepo.genome.network/evrepo/ui/classification/9345141e-a97d-454d-bacc-e2d285ca84d0

@@ -14,9 +14,9 @@
     "url": "https://cspec.genome.network/cspec/SequenceVariantInterpretation/id/643243106"
   },
   "cspecStatus": "Released",
-  "currentStatus": "Pilot Rules Submitted",
+  "currentStatus": "Approved For Release",
   "label": "ClinGen Rett and Angelman-like Disorders Expert Panel Specifications to the ACMG/AMP Variant Interpretation Guidelines for MECP2 Version 6.0",
-  "lastUpdated": "2026-11-11T20:27:48.715Z",
+  "lastUpdated": "2026-11-17T20:02:28.650Z",
   "legacyFullySuperseded": true,
   "ruleSets": [
     {

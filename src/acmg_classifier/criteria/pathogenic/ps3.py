@@ -40,13 +40,16 @@ from acmg_classifier.models.supplement import SupplementEntry
 #     assert via the manual supplement) — CAPN3, ANO5.
 # A manual supplement PS3 still applies (it takes precedence below); only the
 # free-text ClinVar fallback is suppressed for these genes.
-_PS3_NOT_APPLICABLE = frozenset({"PALB2", "PDHA1", "POLG", "CAPN3", "ANO5"})
+#   * DDX41 (GN159): PS3 "Do not use" (mechanism of tumorigenesis unknown).
+_PS3_NOT_APPLICABLE = frozenset({"PALB2", "PDHA1", "POLG", "CAPN3", "ANO5", "DDX41",
+                                 "NF1"})  # NF1 GN109: PS3 folded into PVS1_RNA
 
 # Genes whose VCEP caps PS3 at Supporting — the text-mined fallback must not reach
 # Moderate (n>=3) for them. Transcribed from the cspec PS3 strength descriptors.
 _PS3_MAX_SUPPORTING = frozenset({
     "ABCD1", "AIPL1", "ETHE1", "F8", "F9", "GALT", "GAMT", "GATM", "HBA2",
     "HBB", "RPE65", "RPGR", "SERPINC1", "SLC19A3", "VHL",
+    "CEP290",   # GN226: PS3 at Supporting only
 })
 
 

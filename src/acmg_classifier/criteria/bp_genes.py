@@ -34,7 +34,8 @@ import re
 from pathlib import Path
 
 APPLICABLE = "applicable"
-BP4_SCOPES = ("not_applicable", "splice_only", "missense_only", "no_synonymous")
+# no_missense (DDC): "BP4 is not applied for missense variants" (splice route only).
+BP4_SCOPES = ("not_applicable", "splice_only", "missense_only", "no_synonymous", "no_missense")
 # PP3 scope (pp3_scope): see PP3Evaluator.
 PP3_SCOPES = ("not_applicable", "no_missense", "splice_only")
 NOT_APPLICABLE = "not_applicable"

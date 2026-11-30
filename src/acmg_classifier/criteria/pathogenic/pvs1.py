@@ -24,6 +24,31 @@ _LOF_CONSEQUENCES = {
 }
 
 
+# VCEPs that apply PVS1 to a canonical +/-1,2 splice variant only when the splice
+# predictor confirms an impact. DNAH5 (GN134): "Apply PVS1 to a canonical splice
+# site variant only if SpliceAI predicts an impact on splicing ... At least one
+# SpliceAI score must be greater than or equal to 0.2".
+_SPLICE_PVS1_MIN_PREDICTION: dict[str, float] = {"DNAH5": 0.20}
+
+
+def _splice_prediction_block(pc, annotation) -> str | None:
+    """Reason to withhold a VCEP canonical-splice PVS1 without a predicted
+    splice impact, or None."""
+    cut = _SPLICE_PVS1_MIN_PREDICTION.get(pc.gene_symbol or "")
+    if cut is None or pc.consequence not in (
+            ConsequenceType.SPLICE_DONOR, ConsequenceType.SPLICE_ACCEPTOR):
+        return None
+    sp = annotation.splice
+    if not (sp and sp.is_available and sp.tool in ("spliceai", "openspliceai")
+            and sp.max_delta is not None):
+        return (f"{pc.gene_symbol} VCEP: canonical splice PVS1 requires a SpliceAI "
+                f"prediction >= {cut:g} (no splice prediction available)")
+    if sp.max_delta < cut:
+        return (f"{pc.gene_symbol} VCEP: canonical splice PVS1 requires SpliceAI >= "
+                f"{cut:g} ({sp.tool} max_delta={sp.max_delta:.2f})")
+    return None
+
+
 class PVS1Evaluator(CriterionEvaluator):
     def __init__(self, cfg: Config) -> None:
         self._cfg = cfg
@@ -123,6 +148,9 @@ class PVS1Evaluator(CriterionEvaluator):
             strength, evidence = vcep
             if strength == CriterionStrength.NOT_MET:
                 return CriteriaResult.not_met(ACMGCriterion.PVS1, evidence)
+            blocked = _splice_prediction_block(rc, annotation)
+            if blocked:
+                return CriteriaResult.not_met(ACMGCriterion.PVS1, blocked)
             return CriteriaResult.met(ACMGCriterion.PVS1, strength, evidence)
 
         if pc.consequence not in _LOF_CONSEQUENCES:

@@ -955,6 +955,45 @@ for _g, _cols in {'TP53': {'pm5_grantham': 'ge'}, 'CYP1B1': {'pm5_grantham': 'ge
 # at 99.99% confidence from the GrpMax AC / AN (af_basis "faf9999").
 for _g in ("CDH1", "F8", "F9"):
     _AUDIT_OVERRIDES.setdefault(_g, {})["af_basis"] = "faf9999"
+# Specifications Released after the 2026-06-05 snapshot (resources/clingen/
+# cspec_api, November 2026), checked against the CSpec page text:
+#   * CEP290 (GN226): PM2 "gnomAD total allele frequency <= 6.0 x 10-4" (global
+#     AF); BP7 "also intronic variants outside the +/-1,2 positions", conservation
+#     not informative.
+#   * GFAP (GN157): PM5 "one different pathogenic or likely pathogenic variant"
+#     (LP counts like P, comparator_tiers); BS2 "observed in gnomAD in a homozygous
+#     state" (>= 1 homozygote); PP3 / BP4 not applicable (gain of function).
+#   * PAX6 (GN162): BS2 needs a documented ocular exam (not from gnomAD); BP4
+#     missense "REVEL <= 0.29 AND SpliceAI <= 0.1"; conservation not required.
+#   * DDX41 (GN159): BA1 / BS1 on the minor allele frequency of a continental
+#     population (point AF; >= 2,000 alleles and >= 5 variant alleles,
+#     allele_frequency.MIN_GRPMAX_ALLELES); PM2 absent with >= 20x coverage;
+#     protein-level PP3 / BP4 on AlphaMissense (insilico_genes); BP7 conservation
+#     not informative.
+#   * DNAH5 (GN134): PM2 "total allele frequency < 0.00006 combined across all
+#     populations" (global AF); BS2 ">= 3 homozygotes in gnomAD" (Strong); BP4 /
+#     BP7 "SpliceAI < 0.1"; conservation not required.
+#   * DDC (GN163): BA1 / BS1 on the continental-population MAF with > 2,000 alleles
+#     (point AF); BS2 needs normal enzyme activity (not from gnomAD); BP4 not for
+#     missense variants (splice prediction only).
+#   * NF1 (GN109): BP4 / BP7 SpliceAI "upper cutoff of 0.18" ("No delta score
+#     >= 0.18", i.e. < 0.18); BP7 for deep intronic variants "beyond (but not
+#     including) +7 (donor) and -21 (acceptor)".
+for _g, _cols in {
+    'CEP290': {'pm2_basis': 'global', 'bp7_phylop': 'na', 'bp7_intronic': 'noncanonical'},
+    'GFAP': {'pm5_lp': '', 'bs2_count': '1', 'bs2_hom_only': '1',
+             'pp3_scope': 'not_applicable', 'bp4_scope': 'not_applicable'},
+    'PAX6': {'bs2': 'not_applicable', 'bp4_missense_splice_max': '0.1', 'bp7_phylop': 'na'},
+    'DDX41': {'af_basis': 'popmax', 'pm2_min_depth': '20', 'bp7_phylop': 'na'},
+    'DNAH5': {'pm2_basis': 'global', 'bs2_strength': 'Strong:3', 'bp7_phylop': 'na',
+              'bp4_splice_cutoff': '0.099', 'bp4_missense_splice_max': '0.099',
+              'bp7_splice_cutoff': '0.099'},
+    'DDC': {'af_basis': 'popmax', 'bs2': 'not_applicable', 'bp4_scope': 'no_missense',
+            'bp7_intronic': 'donor:8,acceptor:-22'},
+    'NF1': {'bp4_splice_cutoff': '0.179', 'bp7_splice_cutoff': '0.179',
+            'bp7_intronic': 'donor:8,acceptor:-22'},
+}.items():
+    _AUDIT_OVERRIDES.setdefault(_g, {}).update(_cols)
 for _g, _cols in _AUDIT_OVERRIDES.items():
     _CURATED_OVERRIDES.setdefault(_g, {}).update(_cols)
 

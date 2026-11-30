@@ -49,6 +49,10 @@ _REQUIRES: dict[str, str] = {
     "PIK3R1": "cadd",
     "BMPR2": "cadd",
     "ABCA4": "cadd",
+    "CEP290": "cadd",
+    # AlphaMissense is always annotated; the rule is active under --insilico-tool
+    # revel / alphamissense like the other per-gene rules.
+    "DDX41": "alphamissense",
 }
 
 # ENIGMA "(potentially) clinically important functional domains" (1-based aa
@@ -458,6 +462,68 @@ def _abca4_bp4(sc: InSilicoScores) -> Outcome:
     return (None, f"ABCA4 BP4 not met (CADD={sc.cadd:.1f} > 20.0)")
 
 
+# CEP290 (LCA/eoRD VCEP, GN226): PP3_Moderate "For a missense variant use CADD,
+# requires a score of >= 28.1"; PP3 "score of 25.3 - 28.09"; "For a variant in an
+# untranslated region use CADD, requires a score of >= 20.0". BP4_Moderate "CADD
+# ... <=0.15", BP4 "between 0.151 - 17.3", both with SpliceAI below 0.1
+# (bp4_missense_splice_max). Splicing PP3 / BP4 follow the SpliceAI routes.
+_UTR = (ConsequenceType.FIVE_PRIME_UTR, ConsequenceType.THREE_PRIME_UTR)
+
+
+def _cep290_pp3(sc: InSilicoScores) -> Outcome:
+    if sc.consequence == ConsequenceType.MISSENSE:
+        if sc.cadd is None:
+            return (None, "CEP290 PP3 not met (no CADD score)")
+        if sc.cadd >= 28.1:
+            return (_MOD, f"CEP290 missense CADD={sc.cadd:.1f}>=28.1 (Moderate)")
+        if sc.cadd >= 25.3:
+            return (_SUP, f"CEP290 missense CADD={sc.cadd:.1f} in [25.3, 28.09] (Supporting)")
+        return (None, f"CEP290 PP3 not met (CADD={sc.cadd:.1f} < 25.3)")
+    if sc.consequence in _UTR:
+        if sc.cadd is None:
+            return (None, "CEP290 UTR PP3 not met (no CADD score)")
+        if sc.cadd >= 20.0:
+            return (_SUP, f"CEP290 UTR variant CADD={sc.cadd:.1f}>=20.0 (Supporting)")
+        return (None, f"CEP290 UTR PP3 not met (CADD={sc.cadd:.1f} < 20.0)")
+    return None
+
+
+def _cep290_bp4(sc: InSilicoScores) -> Outcome:
+    if sc.consequence != ConsequenceType.MISSENSE:
+        return None
+    if sc.cadd is None:
+        return (None, "CEP290 BP4 not met (no CADD score)")
+    if sc.cadd <= 0.15:
+        return (_MOD, f"CEP290 missense CADD={sc.cadd:.2f}<=0.15 (Moderate)")
+    if sc.cadd <= 17.3:
+        return (_SUP, f"CEP290 missense CADD={sc.cadd:.1f} in [0.151, 17.3] (Supporting)")
+    return (None, f"CEP290 BP4 not met (CADD={sc.cadd:.1f} > 17.3)")
+
+
+# DDX41 (Myeloid Malignancy VCEP, GN159): missense PP3 "AlphaMissense score >=
+# 0.792", BP4 "AlphaMissense score <= 0.169" -- Supporting only ("we do not
+# recommend modifying strength level without the ability to evaluate gene-specific
+# thresholds").
+def _ddx41_pp3(sc: InSilicoScores) -> Outcome:
+    if sc.consequence != ConsequenceType.MISSENSE:
+        return None
+    if sc.alphamissense is None:
+        return (None, "DDX41 PP3 not met (no AlphaMissense score)")
+    if sc.alphamissense >= 0.792:
+        return (_SUP, f"DDX41 AlphaMissense={sc.alphamissense:.3f}>=0.792 (Supporting only)")
+    return (None, f"DDX41 PP3 not met (AlphaMissense={sc.alphamissense:.3f} < 0.792)")
+
+
+def _ddx41_bp4(sc: InSilicoScores) -> Outcome:
+    if sc.consequence != ConsequenceType.MISSENSE:
+        return None
+    if sc.alphamissense is None:
+        return (None, "DDX41 BP4 not met (no AlphaMissense score)")
+    if sc.alphamissense <= 0.169:
+        return (_SUP, f"DDX41 AlphaMissense={sc.alphamissense:.3f}<=0.169 (Supporting only)")
+    return (None, f"DDX41 BP4 not met (AlphaMissense={sc.alphamissense:.3f} > 0.169)")
+
+
 class InSilicoGeneSpec:
     """Registry of per-gene auxiliary PP3/BP4 rules.
 
@@ -492,6 +558,10 @@ class InSilicoGeneSpec:
             return _bmpr2_pp3(sc)
         if gene == "ABCA4":
             return _abca4_pp3(sc)
+        if gene == "CEP290":
+            return _cep290_pp3(sc)
+        if gene == "DDX41":
+            return _ddx41_pp3(sc)
         return None
 
     def bp4(self, gene: str, sc: InSilicoScores) -> Outcome:
@@ -511,6 +581,10 @@ class InSilicoGeneSpec:
             return _bmpr2_bp4(sc)
         if gene == "ABCA4":
             return _abca4_bp4(sc)
+        if gene == "CEP290":
+            return _cep290_bp4(sc)
+        if gene == "DDX41":
+            return _ddx41_bp4(sc)
         return None
 
 
@@ -546,13 +620,17 @@ def combo_active(spec: InSilicoGeneSpec, gene: Optional[str], cfg) -> bool:
     if cfg.insilico_tool not in (InSilicoTool.REVEL, InSilicoTool.ALPHAMISSENSE):
         return False
     req = spec.requires(gene)
-    return (req == "cadd" and cfg.use_cadd) or (req == "bayesdel" and cfg.use_bayesdel)
+    return ((req == "cadd" and cfg.use_cadd) or (req == "bayesdel" and cfg.use_bayesdel)
+            or req == "alphamissense")
 
 
 _AUX_LABEL = {
     "bayesdel": "BayesDel",
     "cadd": "REVEL with CADD agreement",
+    "alphamissense": "AlphaMissense",
 }
+# Genes whose auxiliary rule uses the predictor alone (not an agreement with REVEL).
+_AUX_LABEL_GENE = {"CEP290": "CADD"}
 
 
 def vcep_predictor_note(gene: Optional[str], cfg, spec: "InSilicoGeneSpec", revel_spec,
@@ -568,8 +646,10 @@ def vcep_predictor_note(gene: Optional[str], cfg, spec: "InSilicoGeneSpec", reve
     tool = getattr(cfg.insilico_tool, "value", str(cfg.insilico_tool))
     req = spec.requires(gene)
     if req and not combo_active(spec, gene, cfg):
-        flag = "--insilico-tool revel --with-" + req
-        return (f"[note: {gene} VCEP specifies {_AUX_LABEL.get(req, req)} for {criterion}; "
+        flag = ("--insilico-tool revel or alphamissense" if req == "alphamissense"
+                else "--insilico-tool revel --with-" + req)
+        label = _AUX_LABEL_GENE.get(gene, _AUX_LABEL.get(req, req))
+        return (f"[note: {gene} VCEP specifies {label} for {criterion}; "
                 f"not active in this run (tool={tool}), genome-wide calibrated thresholds "
                 f"applied; use {flag} to follow the VCEP]")
     rule = revel_spec.get(gene) if revel_spec is not None else None

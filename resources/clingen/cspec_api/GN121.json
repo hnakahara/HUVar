@@ -23,6 +23,320 @@
       "@type": "RuleSet",
       "criteriaCodes": [
         {
+          "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858164",
+          "@type": "CriteriaCode",
+          "description": "In frame-deletions/insertions in a repetitive region without a known function.",
+          "evidenceStrengths": [
+            {
+              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858164/str/Stand%20Alone",
+              "@type": "EvidenceStrength",
+              "applicability": "Not applicable",
+              "label": "Stand Alone"
+            },
+            {
+              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858164/str/Very%20Strong",
+              "@type": "EvidenceStrength",
+              "applicability": "Not applicable",
+              "label": "Very Strong"
+            },
+            {
+              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858164/str/Strong",
+              "@type": "EvidenceStrength",
+              "applicability": "Not applicable",
+              "label": "Strong"
+            },
+            {
+              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858164/str/Moderate",
+              "@type": "EvidenceStrength",
+              "applicability": "Not applicable",
+              "label": "Moderate"
+            },
+            {
+              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858164/str/Supporting",
+              "@type": "EvidenceStrength",
+              "applicability": "Not applicable",
+              "label": "Supporting"
+            }
+          ],
+          "label": "BP3"
+        },
+        {
+          "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858163",
+          "@type": "CriteriaCode",
+          "description": "Co-segregation with disease in multiple affected family members in a gene definitively known to cause the disease.\nNote: May be used as stronger evidence with increasing segregation data.",
+          "evidenceStrengths": [
+            {
+              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858163/str/Stand%20Alone",
+              "@type": "EvidenceStrength",
+              "applicability": "Not applicable",
+              "label": "Stand Alone"
+            },
+            {
+              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858163/str/Very%20Strong",
+              "@type": "EvidenceStrength",
+              "applicability": "Not applicable",
+              "label": "Very Strong"
+            },
+            {
+              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858163/str/Strong",
+              "@type": "EvidenceStrength",
+              "applicability": "Applicable",
+              "description": "Use recommendations for co-segregation criterion from PMID: 30311386, with strength dependent on number of affected segregations.",
+              "label": "Strong"
+            },
+            {
+              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858163/str/Moderate",
+              "@type": "EvidenceStrength",
+              "applicability": "Applicable",
+              "description": "Use recommendations for co-segregation criterion from PMID: 30311386, with strength dependent on number of affected segregations.",
+              "label": "Moderate"
+            },
+            {
+              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858163/str/Supporting",
+              "@type": "EvidenceStrength",
+              "applicability": "Applicable",
+              "description": "Use recommendations for co-segregation criterion from PMID: 30311386, with strength dependent on number of affected segregations.",
+              "label": "Supporting"
+            }
+          ],
+          "label": "PP1"
+        },
+        {
+          "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858161",
+          "@type": "CriteriaCode",
+          "description": "Allele frequency is greater than expected for disorder.",
+          "evidenceStrengths": [
+            {
+              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858161/str/Stand%20Alone",
+              "@type": "EvidenceStrength",
+              "applicability": "Not Applicable",
+              "label": "Stand Alone"
+            },
+            {
+              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858161/str/Very%20Strong",
+              "@type": "EvidenceStrength",
+              "applicability": "Not applicable",
+              "label": "Very Strong"
+            },
+            {
+              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858161/str/Strong",
+              "@type": "EvidenceStrength",
+              "applicability": "Applicable",
+              "description": "gnomAD popmax filtering allele frequency >0.00100<sup>1</sup>\n\n<sup>1</sup>Consider also bottleneck populations.",
+              "label": "Strong"
+            },
+            {
+              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858161/str/Moderate",
+              "@type": "EvidenceStrength",
+              "applicability": "Not Applicable",
+              "label": "Moderate"
+            },
+            {
+              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858161/str/Supporting",
+              "@type": "EvidenceStrength",
+              "applicability": "Not Applicable",
+              "label": "Supporting"
+            }
+          ],
+          "label": "BS1"
+        },
+        {
+          "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858156",
+          "@type": "CriteriaCode",
+          "description": "Allele frequency is above 5% in Exome Sequencing Project, 1000 Genomes or Exome Aggregation Consortium.",
+          "evidenceStrengths": [
+            {
+              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858156/str/Stand%20Alone",
+              "@type": "EvidenceStrength",
+              "applicability": "Applicable",
+              "description": "gnomAD popmax filtering allele frequency >0.00447",
+              "label": "Stand Alone"
+            },
+            {
+              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858156/str/Very%20Strong",
+              "@type": "EvidenceStrength",
+              "applicability": "Not applicable",
+              "label": "Very Strong"
+            },
+            {
+              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858156/str/Strong",
+              "@type": "EvidenceStrength",
+              "applicability": "Not applicable",
+              "label": "Strong"
+            },
+            {
+              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858156/str/Moderate",
+              "@type": "EvidenceStrength",
+              "applicability": "Not applicable",
+              "label": "Moderate"
+            },
+            {
+              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858156/str/Supporting",
+              "@type": "EvidenceStrength",
+              "applicability": "Not applicable",
+              "label": "Supporting"
+            }
+          ],
+          "label": "BA1"
+        },
+        {
+          "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858155",
+          "@type": "CriteriaCode",
+          "description": "Null variant (nonsense, frameshift, canonical +/−1 or 2 splice sites, initiation codon, single or multi-exon deletion) in a gene where loss of function (LOF) is a known mechanism of disease.\nCaveats:\n * Beware of genes where LOF is not a known disease mechanism (e.g. GFAP, MYH7).\n * Use caution interpreting LOF variants at the extreme 3’ end of a gene.\n * Use caution with splice variants that are predicted to lead to exon skipping but leave the remainder of the protein intact.\n * Use caution in the presence of multiple transcripts.",
+          "evidenceStrengths": [
+            {
+              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858155/str/Stand%20Alone",
+              "@type": "EvidenceStrength",
+              "applicability": "Not applicable",
+              "label": "Stand Alone"
+            },
+            {
+              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858155/str/Very%20Strong",
+              "@type": "EvidenceStrength",
+              "applicability": "Applicable",
+              "description": "Use ClinGen SVI recommendations for loss of function criterion (Tayoun et al., 2018 (PMID: 30192042)).",
+              "label": "Very Strong"
+            },
+            {
+              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858155/str/Strong",
+              "@type": "EvidenceStrength",
+              "applicability": "Applicable",
+              "description": "Use ClinGen SVI recommendations for loss of function criterion (Tayoun et al., 2018 (PMID: 30192042)) with one specification:\n\n*   For variants not predicted to undergo nonsense-mediated decay but removing >10% of protein (i.e. variants in the last exon, exon 24, or variants in the last 50 nucleotides of the penultimate exon after c.3157, codon 1053, in exon 23), at least one pathogenic variant **must be** present downstream in order to apply PVS1\\_Strong.",
+              "label": "Strong"
+            },
+            {
+              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858155/str/Moderate",
+              "@type": "EvidenceStrength",
+              "applicability": "Applicable",
+              "description": "Use ClinGen SVI recommendations for loss of function criterion (Tayoun et al., 2018 (PMID: 30192042)) with one specification:\n\n*   For variants not predicted to undergo nonsense-mediated decay but removing >10% of protein (i.e. variants in the last exon, exon 24, or variants in the last 50 nucleotides of the penultimate exon after c.3157, codon 1053, in exon 23), when at least one pathogenic variant is **not** present downstream downgrade to PVS1\\_Moderate.",
+              "label": "Moderate"
+            },
+            {
+              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858155/str/Supporting",
+              "@type": "EvidenceStrength",
+              "applicability": "Not Applicable",
+              "label": "Supporting"
+            }
+          ],
+          "label": "PVS1"
+        },
+        {
+          "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858154",
+          "@type": "CriteriaCode",
+          "description": "Located in a mutational hot spot and/or critical and well-established functional domain (e.g. active site of an enzyme) without benign variation.",
+          "evidenceStrengths": [
+            {
+              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858154/str/Stand%20Alone",
+              "@type": "EvidenceStrength",
+              "applicability": "Not applicable",
+              "label": "Stand Alone"
+            },
+            {
+              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858154/str/Very%20Strong",
+              "@type": "EvidenceStrength",
+              "applicability": "Not applicable",
+              "label": "Very Strong"
+            },
+            {
+              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858154/str/Strong",
+              "@type": "EvidenceStrength",
+              "applicability": "Not Applicable",
+              "label": "Strong"
+            },
+            {
+              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858154/str/Moderate",
+              "@type": "EvidenceStrength",
+              "applicability": "Applicable",
+              "description": "Defined to include missense alterations of two JH2 domain residues: R651W and C759R (PMID: 11668610).",
+              "label": "Moderate"
+            },
+            {
+              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858154/str/Supporting",
+              "@type": "EvidenceStrength",
+              "applicability": "Not Applicable",
+              "label": "Supporting"
+            }
+          ],
+          "label": "PM1"
+        },
+        {
+          "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858144",
+          "@type": "CriteriaCode",
+          "description": "The prevalence of the variant in affected individuals is significantly increased compared to the prevalence in controls.\nNote 1: Relative risk (RR) or odds ratio (OR), as obtained from case-control studies, is >5.0 and the confidence interval around the estimate of RR or OR does not include 1.0. See manuscript for detailed guidance.\nNote 2: In instances of very rare variants where case-control studies may not reach statistical significance, the prior observation of the variant in multiple unrelated patients with the same phenotype, and its absence in controls, may be used as moderate level of evidence.",
+          "evidenceStrengths": [
+            {
+              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858144/str/Stand%20Alone",
+              "@type": "EvidenceStrength",
+              "applicability": "Not applicable",
+              "label": "Stand Alone"
+            },
+            {
+              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858144/str/Very%20Strong",
+              "@type": "EvidenceStrength",
+              "applicability": "Not applicable",
+              "label": "Very Strong"
+            },
+            {
+              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858144/str/Strong",
+              "@type": "EvidenceStrength",
+              "applicability": "Not applicable",
+              "label": "Strong"
+            },
+            {
+              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858144/str/Moderate",
+              "@type": "EvidenceStrength",
+              "applicability": "Not applicable",
+              "label": "Moderate"
+            },
+            {
+              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858144/str/Supporting",
+              "@type": "EvidenceStrength",
+              "applicability": "Not applicable",
+              "label": "Supporting"
+            }
+          ],
+          "label": "PS4"
+        },
+        {
+          "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858143",
+          "@type": "CriteriaCode",
+          "description": "Absent from controls (or at extremely low frequency if recessive) in Exome Sequencing Project, 1000 Genomes or Exome Aggregation Consortium.\nCaveat: Population data for indels may be poorly called by next generation sequencing.",
+          "evidenceStrengths": [
+            {
+              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858143/str/Stand%20Alone",
+              "@type": "EvidenceStrength",
+              "applicability": "Not applicable",
+              "label": "Stand Alone"
+            },
+            {
+              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858143/str/Very%20Strong",
+              "@type": "EvidenceStrength",
+              "applicability": "Not applicable",
+              "label": "Very Strong"
+            },
+            {
+              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858143/str/Strong",
+              "@type": "EvidenceStrength",
+              "applicability": "Not applicable",
+              "label": "Strong"
+            },
+            {
+              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858143/str/Moderate",
+              "@type": "EvidenceStrength",
+              "applicability": "Not Applicable",
+              "label": "Moderate"
+            },
+            {
+              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858143/str/Supporting",
+              "@type": "EvidenceStrength",
+              "applicability": "Applicable",
+              "description": "gnomAD popmax filtering allele frequency  \\<0.000115\n\n*   An additional requirement is that **no homozygotes** have been observed in gnomAD.",
+              "label": "Supporting"
+            }
+          ],
+          "label": "PM2"
+        },
+        {
           "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858162",
           "@type": "CriteriaCode",
           "description": "Variant found in a case with an alternate molecular basis for disease.",
@@ -819,320 +1133,6 @@
             }
           ],
           "label": "PM3"
-        },
-        {
-          "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858164",
-          "@type": "CriteriaCode",
-          "description": "In frame-deletions/insertions in a repetitive region without a known function.",
-          "evidenceStrengths": [
-            {
-              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858164/str/Stand%20Alone",
-              "@type": "EvidenceStrength",
-              "applicability": "Not applicable",
-              "label": "Stand Alone"
-            },
-            {
-              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858164/str/Very%20Strong",
-              "@type": "EvidenceStrength",
-              "applicability": "Not applicable",
-              "label": "Very Strong"
-            },
-            {
-              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858164/str/Strong",
-              "@type": "EvidenceStrength",
-              "applicability": "Not applicable",
-              "label": "Strong"
-            },
-            {
-              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858164/str/Moderate",
-              "@type": "EvidenceStrength",
-              "applicability": "Not applicable",
-              "label": "Moderate"
-            },
-            {
-              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858164/str/Supporting",
-              "@type": "EvidenceStrength",
-              "applicability": "Not applicable",
-              "label": "Supporting"
-            }
-          ],
-          "label": "BP3"
-        },
-        {
-          "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858163",
-          "@type": "CriteriaCode",
-          "description": "Co-segregation with disease in multiple affected family members in a gene definitively known to cause the disease.\nNote: May be used as stronger evidence with increasing segregation data.",
-          "evidenceStrengths": [
-            {
-              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858163/str/Stand%20Alone",
-              "@type": "EvidenceStrength",
-              "applicability": "Not applicable",
-              "label": "Stand Alone"
-            },
-            {
-              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858163/str/Very%20Strong",
-              "@type": "EvidenceStrength",
-              "applicability": "Not applicable",
-              "label": "Very Strong"
-            },
-            {
-              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858163/str/Strong",
-              "@type": "EvidenceStrength",
-              "applicability": "Applicable",
-              "description": "Use recommendations for co-segregation criterion from PMID: 30311386, with strength dependent on number of affected segregations.",
-              "label": "Strong"
-            },
-            {
-              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858163/str/Moderate",
-              "@type": "EvidenceStrength",
-              "applicability": "Applicable",
-              "description": "Use recommendations for co-segregation criterion from PMID: 30311386, with strength dependent on number of affected segregations.",
-              "label": "Moderate"
-            },
-            {
-              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858163/str/Supporting",
-              "@type": "EvidenceStrength",
-              "applicability": "Applicable",
-              "description": "Use recommendations for co-segregation criterion from PMID: 30311386, with strength dependent on number of affected segregations.",
-              "label": "Supporting"
-            }
-          ],
-          "label": "PP1"
-        },
-        {
-          "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858161",
-          "@type": "CriteriaCode",
-          "description": "Allele frequency is greater than expected for disorder.",
-          "evidenceStrengths": [
-            {
-              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858161/str/Stand%20Alone",
-              "@type": "EvidenceStrength",
-              "applicability": "Not Applicable",
-              "label": "Stand Alone"
-            },
-            {
-              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858161/str/Very%20Strong",
-              "@type": "EvidenceStrength",
-              "applicability": "Not applicable",
-              "label": "Very Strong"
-            },
-            {
-              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858161/str/Strong",
-              "@type": "EvidenceStrength",
-              "applicability": "Applicable",
-              "description": "gnomAD popmax filtering allele frequency >0.00100<sup>1</sup>\n\n<sup>1</sup>Consider also bottleneck populations.",
-              "label": "Strong"
-            },
-            {
-              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858161/str/Moderate",
-              "@type": "EvidenceStrength",
-              "applicability": "Not Applicable",
-              "label": "Moderate"
-            },
-            {
-              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858161/str/Supporting",
-              "@type": "EvidenceStrength",
-              "applicability": "Not Applicable",
-              "label": "Supporting"
-            }
-          ],
-          "label": "BS1"
-        },
-        {
-          "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858156",
-          "@type": "CriteriaCode",
-          "description": "Allele frequency is above 5% in Exome Sequencing Project, 1000 Genomes or Exome Aggregation Consortium.",
-          "evidenceStrengths": [
-            {
-              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858156/str/Stand%20Alone",
-              "@type": "EvidenceStrength",
-              "applicability": "Applicable",
-              "description": "gnomAD popmax filtering allele frequency >0.00447",
-              "label": "Stand Alone"
-            },
-            {
-              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858156/str/Very%20Strong",
-              "@type": "EvidenceStrength",
-              "applicability": "Not applicable",
-              "label": "Very Strong"
-            },
-            {
-              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858156/str/Strong",
-              "@type": "EvidenceStrength",
-              "applicability": "Not applicable",
-              "label": "Strong"
-            },
-            {
-              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858156/str/Moderate",
-              "@type": "EvidenceStrength",
-              "applicability": "Not applicable",
-              "label": "Moderate"
-            },
-            {
-              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858156/str/Supporting",
-              "@type": "EvidenceStrength",
-              "applicability": "Not applicable",
-              "label": "Supporting"
-            }
-          ],
-          "label": "BA1"
-        },
-        {
-          "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858155",
-          "@type": "CriteriaCode",
-          "description": "Null variant (nonsense, frameshift, canonical +/−1 or 2 splice sites, initiation codon, single or multi-exon deletion) in a gene where loss of function (LOF) is a known mechanism of disease.\nCaveats:\n * Beware of genes where LOF is not a known disease mechanism (e.g. GFAP, MYH7).\n * Use caution interpreting LOF variants at the extreme 3’ end of a gene.\n * Use caution with splice variants that are predicted to lead to exon skipping but leave the remainder of the protein intact.\n * Use caution in the presence of multiple transcripts.",
-          "evidenceStrengths": [
-            {
-              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858155/str/Stand%20Alone",
-              "@type": "EvidenceStrength",
-              "applicability": "Not applicable",
-              "label": "Stand Alone"
-            },
-            {
-              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858155/str/Very%20Strong",
-              "@type": "EvidenceStrength",
-              "applicability": "Applicable",
-              "description": "Use ClinGen SVI recommendations for loss of function criterion (Tayoun et al., 2018 (PMID: 30192042)).",
-              "label": "Very Strong"
-            },
-            {
-              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858155/str/Strong",
-              "@type": "EvidenceStrength",
-              "applicability": "Applicable",
-              "description": "Use ClinGen SVI recommendations for loss of function criterion (Tayoun et al., 2018 (PMID: 30192042)) with one specification:\n\n*   For variants not predicted to undergo nonsense-mediated decay but removing >10% of protein (i.e. variants in the last exon, exon 24, or variants in the last 50 nucleotides of the penultimate exon after c.3157, codon 1053, in exon 23), at least one pathogenic variant **must be** present downstream in order to apply PVS1\\_Strong.",
-              "label": "Strong"
-            },
-            {
-              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858155/str/Moderate",
-              "@type": "EvidenceStrength",
-              "applicability": "Applicable",
-              "description": "Use ClinGen SVI recommendations for loss of function criterion (Tayoun et al., 2018 (PMID: 30192042)) with one specification:\n\n*   For variants not predicted to undergo nonsense-mediated decay but removing >10% of protein (i.e. variants in the last exon, exon 24, or variants in the last 50 nucleotides of the penultimate exon after c.3157, codon 1053, in exon 23), when at least one pathogenic variant is **not** present downstream downgrade to PVS1\\_Moderate.",
-              "label": "Moderate"
-            },
-            {
-              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858155/str/Supporting",
-              "@type": "EvidenceStrength",
-              "applicability": "Not Applicable",
-              "label": "Supporting"
-            }
-          ],
-          "label": "PVS1"
-        },
-        {
-          "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858154",
-          "@type": "CriteriaCode",
-          "description": "Located in a mutational hot spot and/or critical and well-established functional domain (e.g. active site of an enzyme) without benign variation.",
-          "evidenceStrengths": [
-            {
-              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858154/str/Stand%20Alone",
-              "@type": "EvidenceStrength",
-              "applicability": "Not applicable",
-              "label": "Stand Alone"
-            },
-            {
-              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858154/str/Very%20Strong",
-              "@type": "EvidenceStrength",
-              "applicability": "Not applicable",
-              "label": "Very Strong"
-            },
-            {
-              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858154/str/Strong",
-              "@type": "EvidenceStrength",
-              "applicability": "Not Applicable",
-              "label": "Strong"
-            },
-            {
-              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858154/str/Moderate",
-              "@type": "EvidenceStrength",
-              "applicability": "Applicable",
-              "description": "Defined to include missense alterations of two JH2 domain residues: R651W and C759R (PMID: 11668610).",
-              "label": "Moderate"
-            },
-            {
-              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858154/str/Supporting",
-              "@type": "EvidenceStrength",
-              "applicability": "Not Applicable",
-              "label": "Supporting"
-            }
-          ],
-          "label": "PM1"
-        },
-        {
-          "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858144",
-          "@type": "CriteriaCode",
-          "description": "The prevalence of the variant in affected individuals is significantly increased compared to the prevalence in controls.\nNote 1: Relative risk (RR) or odds ratio (OR), as obtained from case-control studies, is >5.0 and the confidence interval around the estimate of RR or OR does not include 1.0. See manuscript for detailed guidance.\nNote 2: In instances of very rare variants where case-control studies may not reach statistical significance, the prior observation of the variant in multiple unrelated patients with the same phenotype, and its absence in controls, may be used as moderate level of evidence.",
-          "evidenceStrengths": [
-            {
-              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858144/str/Stand%20Alone",
-              "@type": "EvidenceStrength",
-              "applicability": "Not applicable",
-              "label": "Stand Alone"
-            },
-            {
-              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858144/str/Very%20Strong",
-              "@type": "EvidenceStrength",
-              "applicability": "Not applicable",
-              "label": "Very Strong"
-            },
-            {
-              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858144/str/Strong",
-              "@type": "EvidenceStrength",
-              "applicability": "Not applicable",
-              "label": "Strong"
-            },
-            {
-              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858144/str/Moderate",
-              "@type": "EvidenceStrength",
-              "applicability": "Not applicable",
-              "label": "Moderate"
-            },
-            {
-              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858144/str/Supporting",
-              "@type": "EvidenceStrength",
-              "applicability": "Not applicable",
-              "label": "Supporting"
-            }
-          ],
-          "label": "PS4"
-        },
-        {
-          "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858143",
-          "@type": "CriteriaCode",
-          "description": "Absent from controls (or at extremely low frequency if recessive) in Exome Sequencing Project, 1000 Genomes or Exome Aggregation Consortium.\nCaveat: Population data for indels may be poorly called by next generation sequencing.",
-          "evidenceStrengths": [
-            {
-              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858143/str/Stand%20Alone",
-              "@type": "EvidenceStrength",
-              "applicability": "Not applicable",
-              "label": "Stand Alone"
-            },
-            {
-              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858143/str/Very%20Strong",
-              "@type": "EvidenceStrength",
-              "applicability": "Not applicable",
-              "label": "Very Strong"
-            },
-            {
-              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858143/str/Strong",
-              "@type": "EvidenceStrength",
-              "applicability": "Not applicable",
-              "label": "Strong"
-            },
-            {
-              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858143/str/Moderate",
-              "@type": "EvidenceStrength",
-              "applicability": "Not Applicable",
-              "label": "Moderate"
-            },
-            {
-              "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/1620858143/str/Supporting",
-              "@type": "EvidenceStrength",
-              "applicability": "Applicable",
-              "description": "gnomAD popmax filtering allele frequency  \\<0.000115\n\n*   An additional requirement is that **no homozygotes** have been observed in gnomAD.",
-              "label": "Supporting"
-            }
-          ],
-          "label": "PM2"
         }
       ],
       "genes": [

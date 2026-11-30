@@ -14,9 +14,9 @@
     "url": "https://cspec.genome.network/cspec/SequenceVariantInterpretation/id/643243094"
   },
   "cspecStatus": "Released",
-  "currentStatus": "Pilot Rules Submitted",
-  "label": "ClinGen DICER1 and miRNA-Processing Gene Expert Panel Specifications to the ACMG/AMP Variant Interpretation Guidelines for DICER1 Version 1.4",
-  "lastUpdated": "2026-10-05T20:01:57.014Z",
+  "currentStatus": "Released",
+  "label": "ClinGen DICER1 and miRNA-Processing Gene Expert Panel Specifications to the ACMG/AMP Variant Interpretation Guidelines for DICER1 Version 1.5",
+  "lastUpdated": "2026-11-25T15:18:35.940Z",
   "ruleSets": [
     {
       "@id": "https://cspec.genome.network/cspec/api/RuleSet/id/643243101",
@@ -427,7 +427,7 @@
               "@id": "https://cspec.genome.network/cspec/api/CriteriaCode/id/643243162/str/Very%20Strong",
               "@type": "EvidenceStrength",
               "applicability": "Applicable",
-              "description": "Follow SVI guidance, using DICER1-specific information. Per the PVS1 workflow guidance provided in Tayoun et al. 2018[<sup>1</sup>](#pmid_30192042), the following will apply:\n\n*   Nonsense or frameshift variants:\n*   PVS1 applies to variants predicted to result in nonsense-mediated decay (NMD); the predicted NMD cutoff for DICER1 occurs at p.Pro1850.\n*   PVS1\\_Moderate applies to variants resulting in protein truncation 3’ of this cutoff\n*   Canonical splice variants (+/- 1,2 intronic positions): PVS1 applies with the following exceptions:\n*   Exon 10 SDS/SAS: PVS1\\_Strong (in-frame but exon includes >10% protein)\n*   Exons 5, 15, 18, 22 SDS/SAS: PVS1\\_Moderate (in-frame and each \\<10% of protein)\n*   Exon 27 SAS: PVS1\\_Moderate (final exon)\n*   Exon 1: no criteria (non-coding)\n*   Variants that disrupt the translation start site (p.M1?): no criteria applied given p.M1 is not highly conserved, there are three in-frame possible alternate start codons (p.Met11, p.Met17, p.Met24), and multiple lab cases of p.Met1? without DICER1 phenotype. SDS = splice donor site; SAS = splice acceptor site. Refer to PS3 weight guidelines when a variant meets criterion for application of both PVS1 and PS3. A disease-specific PVS1 decision tree incorporating the above bullets is also included at the end of this document as an additional curation tool.",
+              "description": "Follow SVI guidance, using DICER1-specific information. Per the PVS1 workflow guidance provided in Tayoun et al. 2018[<sup>1</sup>](#pmid_30192042), the following will apply:\n\n*   Nonsense or frameshift variants:\n    *   PVS1 applies to variants predicted to result in nonsense-mediated decay (NMD); the predicted NMD cutoff for DICER1 occurs at p.Pro1850.\n    *   PVS1\\_Moderate applies to variants resulting in protein truncation 3’ of this cutoff\n*   Canonical splice variants (+/- 1,2 intronic positions) **resulting in exon skipping**: PVS1 applies with the following exceptions:\n    *   Exon 10 SDS/SAS: PVS1\\_Strong (in-frame but exon includes >10% protein)\n    *   Exons 5, 15, 18, 22 SDS/SAS: PVS1\\_Moderate (in-frame and each \\<10% of protein)\n    *   Exon 27 SAS: PVS1\\_Moderate (final exon)\n    *   Exon 1: no criteria (non-coding)\n    *   **NOTE:** _**Exon-skipping should not be blindly assumed**_. Curators should use RNA evidence and in silico splice predictors to influence PVS1 weighting. When another splice impact in predicted (e.g., use of cryptic splice site), PVS1 should be upgraded or downgraded, taking into account the strength of the prediction and the following principles:\n        *   Out of frame impact expected to result in NMD (NMD cutoff p.Pro1850): PVS1 (_cap at PVS1\\_Strong if upgrade to PVS1 rests solely on in-silico prediction_)\n        *   Out of frame impact NOT expected to result in NMD (NMD cutoff p.Pro1850): PVS1\\_Strong if removes >10% (193 AAs) of protein; PVS1\\_Moderate if removes \\<10% of protein.\n        *   In frame impact: PVS1\\_Strong if removes >10% (193 AAs) of protein; PVS1\\_Moderate if removes \\<10% of protein.\n*   Variants that disrupt the translation start site (p.M1?): no criteria applied given p.M1 is not highly conserved, there are three in-frame possible alternate start codons (p.Met11, p.Met17, p.Met24), and multiple lab cases of p.Met1? without DICER1 phenotype. SDS = splice donor site; SAS = splice acceptor site. Refer to PS3 weight guidelines when a variant meets criterion for application of both PVS1 and PS3. A disease-specific PVS1 decision tree incorporating the above bullets is also included at the end of this document as an additional curation tool.",
               "label": "Very Strong"
             },
             {
@@ -1143,5 +1143,5 @@
       ]
     }
   ],
-  "version": "1.4"
+  "version": "1.5"
 }

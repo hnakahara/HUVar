@@ -611,6 +611,10 @@ _COMBINATION_CAPS: dict[str, tuple[tuple[tuple[str, ...], int, str], ...]] = {
     "F8": ((("PM5", "PM1"), 4, "PM1 + PM5 <= Strong"),),
     "F9": ((("PM5", "PM1"), 4, "PM1 + PM5 <= Strong"),),
     "TP53": ((("PM5", "PS1"), 4, "PS1 + PM5 <= Strong"),),
+    # DNAH5 (GN134): "PM1 can be combined with PM5 and/or PP3, however, their
+    # combined strength is limited to strong" ("a variant cannot meet PM1 in
+    # combination with PP3_Strong").
+    "DNAH5": ((("PM5", "PM1", "PP3"), 4, "PM1 + PM5 + PP3 <= Strong"),),
 }
 
 

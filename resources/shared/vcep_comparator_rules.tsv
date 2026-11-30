@@ -9,11 +9,19 @@ ANO5	PM5	vcep		0	0	Apply only for missense variants for which the amino acid cha
 ANO5	PS1	vcep		0	0	For missense variants for which the amino acid change is the expected mechanism of disease, apply at Strong for 1 pathogenic or 2 likely pathogenic variants res
 CAPN3	PM5	vcep		0	0	Apply only for missense variants for which the amino acid change is the expected mechanism of disease. For the missense variant under curation and the variant(s
 CAPN3	PS1	vcep		0	0	For missense variants for which the amino acid change is the expected mechanism of disease, apply at Strong for 1 pathogenic or 2 likely pathogenic variants res
+CEP290	PM5	vcep		0	0	Must have one comparison variant that reaches a Pathogenic classification using this rule specification.
+CEP290	PS1	vcep		0	0	Must have one comparison variant that reaches a Pathogenic classification using this rule specification.
 CTLA4	PS1	vcep	PS1	0	0	*   Use PS1 for missense variants when other variant was classified pathogenic by VCEP standards without using PS1. *   Beware of changes that impact splicing r
 DCLRE1C	PM5	vcep		0	0	PM5 may be applied at a Strong level of evidence for any nonsense variant with 4+ points from informative variants (see below point table). PM5\_Strong should b
 DCLRE1C	PS1	vcep		0	0	It can also be applied for splice variants at the same nucleotide and with similar impact prediction as previously reported pathogenic variant (if the predicted
+DDC	PM5	vcep	PM5	0	0	determined to be pathogenic ... as determined by the DDC VCEP or curated using these DDC specifications in the absence of applying PM5 for that variant
+DDC	PS1	vcep	PS1	0	0	Same amino acid change as a previously established (likely) pathogenic variant must reach a classification of LP without PS1 using these DDC specifications.
+DDX41	PM5	vcep		0	0	The previously established pathogenic variant must be reviewed by the MM-VCEP and asserted pathogenic/likely pathogenic before this rule can be applied.
+DDX41	PS1	vcep		0	0	The previously established pathogenic variant must be reviewed by the MM-VCEP and asserted pathogenic/likely pathogenic before this rule can be applied.
 DICER1	PM5	vcep		0	1	Missense variant under evaluation should have equal or worse Grantham score. Splicing should be ruled out with either RNA data or agreement in splicing predicto
 DICER1	PS1	vcep		0	1	For same AA change, must confirm there is no difference in splicing using RNA data or in-silico modeling data (concordance of MaxEntScan and SpliceAI). For non-
+DNAH5	PM5	vcep	PM5	0	0	a comparison missense variant at the same residue that has reached a pathogenic classification by this VCEP's rule specifications without using PM5.
+DNAH5	PS1	vcep		0	0	has reached a pathogenic classification using the ClinGen Motile Ciliopathy VCEP's rule specifications (not just a previous classification in ClinVar).
 DYSF	PM5	vcep		0	0	Apply only for missense variants for which the amino acid change is the expected mechanism of disease. For the missense variant under curation and the variant(s
 DYSF	PS1	vcep		0	0	For missense variants for which the amino acid change is the expected mechanism of disease, apply at Strong for 1 pathogenic or 2 likely pathogenic variants res
 FOXN1	PM5	vcep		0	0	PM5 may be applied at a Strong level of evidence for any nonsense variant with 4+ points from informative variants (see below point table). PM5\_Strong should b
@@ -23,6 +31,7 @@ GALT	PS1	vcep	PS1	0	0	*   Splicing abnormalities (using VCEP-specified predictio
 GAMT	PM5	vcep		0	0	*   This criterion is applicable for any variant resulting in a different amino acid change, at the same amino acid position, as a variant that has been previou
 GAMT	PS1	vcep		0	0	*   This criterion is applicable for any variant resulting in the same amino acid change as a variant that has been previously established as pathogenic by the 
 GCK	PS1	vcep		0	0	Applicable for a same amino acid change if the previously established variant is classified as pathogenic by ClinGen MDEP specifications.  PS1 can also be appli
+GFAP	PS1	vcep		0	0	Previously established variant must be established as pathogenic or likely pathogenic per criteria established by this VCEP.
 GP1BA	PS1	vcep		0	0	Use as originally specified, but the comparison variant must reach a pathogenic classification using these rule specifications in order to apply code.
 GP1BB	PM5	vcep		0	0	Use as originally specified, but the comparison variant must reach a pathogenic classification using these rule specifications in order to apply code.
 GP9	PM5	vcep		0	0	Use as originally specified, but the comparison variant must reach a pathogenic classification using these rule specifications in order to apply code.
@@ -45,6 +54,8 @@ MSH2	PM5	vcep		1	0	Missense change at an amino acid residue where a different mi
 MSH2	PS1	vcep		1	0	A predicted missense substitution that encodes the same amino acid change with a different underlying nucleotide change previously established by this VCEP as P
 MSH6	PM5	vcep		1	0	Missense change at an amino acid residue where a different missense change was classified by this VCEP as Pathogenic on the protein level and not due to aberran
 MSH6	PS1	vcep		1	0	A predicted missense substitution that encodes the same amino acid change with a different underlying nucleotide change previously established by this VCEP as P
+PAX6	PM5	vcep		0	0	at least one variant at an amino acid residue previously curated pathogenic by the OASD VCEP
+PAX6	PS1	vcep		0	0	the same amino acid substitution as a variant classified pathogenic by the OASD VCEP's guidelines
 PIK3R1	PM5	vcep	PM5	0	0	*   Use PM5 at the default (moderate) strength level for a missense variant when another missense variant encoding a different amino acid change in the same cod
 PIK3R1	PS1	vcep	PS1	0	0	*   Use PS1 for missense variants when other variant was classified pathogenic by VCEP standards without using PS1. Beware of changes that impact splicing rathe
 PMS2	PM5	vcep		1	0	Missense change at an amino acid residue where a different missense change was classified by this VCEP as Pathogenic on the protein level and not due to aberran

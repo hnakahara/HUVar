@@ -14,9 +14,9 @@
     "url": "https://cspec.genome.network/cspec/SequenceVariantInterpretation/id/1564688410"
   },
   "cspecStatus": "Released",
-  "currentStatus": "Approved For Release",
+  "currentStatus": "Pilot Rules In Prep",
   "label": "ClinGen InSiGHT Hereditary Colorectal Cancer/Polyposis Expert Panel Specifications to the ACMG/AMP Variant Interpretation Guidelines for MLH1 Version 2.0",
-  "lastUpdated": "2026-09-09T17:32:41.353Z",
+  "lastUpdated": "2026-11-20T13:52:47.785Z",
   "ruleSets": [
     {
       "@id": "https://cspec.genome.network/cspec/api/RuleSet/id/1564688423",

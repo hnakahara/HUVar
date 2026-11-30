@@ -209,6 +209,11 @@ class SpliceScore(BaseModel):
     max_delta: Optional[float] = None      # SpliceAI max delta score equivalent
     raw_score: Optional[float] = None      # tool-native score
     is_available: bool = False
+    # SpliceAI / OpenSpliceAI only: the larger of the two gain deltas (DS_AG,
+    # DS_DG) and of the two loss deltas (DS_AL, DS_DL). Used by VCEP rules that
+    # need a gain AND a loss (NF1 PP3: gain >= 0.4 and loss >= 0.4).
+    gain_max: Optional[float] = None
+    loss_max: Optional[float] = None
 
 
 class ClinVarRecord(BaseModel):

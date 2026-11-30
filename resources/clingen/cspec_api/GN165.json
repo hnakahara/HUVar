@@ -13,10 +13,10 @@
     "@type": "AssertionMethod",
     "url": "https://cspec.genome.network/cspec/SequenceVariantInterpretation/id/1670130992"
   },
-  "cspecStatus": "Classification Rules In Prep",
-  "currentStatus": "Classification Rules In Prep",
+  "cspecStatus": "Classification Rules Submitted",
+  "currentStatus": "Classification Rules Submitted",
   "label": "ClinGen X-linked Inherited Retinal Disease  Expert Panel Specifications to the ACMG/AMP Variant Interpretation Guidelines for CHM Version 1.0",
-  "lastUpdated": "2026-10-14T15:48:34.717Z",
+  "lastUpdated": "2026-11-28T22:38:23.780Z",
   "ruleSets": [
     {
       "@id": "https://cspec.genome.network/cspec/api/RuleSet/id/1670131002",

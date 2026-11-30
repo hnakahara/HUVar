@@ -67,11 +67,14 @@ class SpliceAIPredictor(SplicePredictor):
                     info = fields[7]
                     max_delta = _extract_spliceai_max_delta(info)
                     if max_delta is not None:
+                        gain, loss = _extract_spliceai_gain_loss(info)
                         return SpliceScore(
                             tool="spliceai",
                             is_available=True,
                             max_delta=max_delta,
                             raw_score=max_delta,
+                            gain_max=gain,
+                            loss_max=loss,
                         )
         except Exception as exc:
             log.error("spliceai_error", error=str(exc))
@@ -97,3 +100,17 @@ def _extract_spliceai_max_delta(info: str) -> Optional[float]:
             except ValueError:
                 pass
     return None
+
+
+def _extract_spliceai_gain_loss(info: str) -> tuple[Optional[float], Optional[float]]:
+    """(max(DS_AG, DS_DG), max(DS_AL, DS_DL)) of the first SpliceAI entry, or
+    (None, None) when the field is missing or malformed."""
+    for token in info.split(";"):
+        if token.startswith("SpliceAI="):
+            parts = token[len("SpliceAI="):].split(",")[0].split("|")
+            try:
+                ag, al, dg, dl = (float(parts[i]) for i in (2, 3, 4, 5))
+            except (ValueError, IndexError):
+                return None, None
+            return max(ag, dg), max(al, dl)
+    return None, None

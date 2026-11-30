@@ -13,10 +13,10 @@
     "@type": "AssertionMethod",
     "url": "https://cspec.genome.network/cspec/SequenceVariantInterpretation/id/485043389"
   },
-  "cspecStatus": "Pilot Rules Submitted",
-  "currentStatus": "Pilot Rules Submitted",
+  "cspecStatus": "Approved For Release",
+  "currentStatus": "Approved For Release",
   "label": "ClinGen Platelet Disorders  Expert Panel Specifications to the ACMG/AMP Variant Interpretation Guidelines for ITGB3 Version 1.0",
-  "lastUpdated": "2026-11-09T21:35:54.923Z",
+  "lastUpdated": "2026-11-18T15:18:45.812Z",
   "ruleSets": [
     {
       "@id": "https://cspec.genome.network/cspec/api/RuleSet/id/485043398",
