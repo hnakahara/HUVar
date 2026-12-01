@@ -122,6 +122,8 @@ class ExonSkip(NamedTuple):
     has_stop: bool            # exon holds the stop codon
     penultimate: bool         # exon is the last-but-one exon of the transcript
     pct_from_exon: float      # CDS fraction from this exon's first coding base to the stop
+    first_codon: int = 0      # first / last codon (1-based) the exon's coding bases touch
+    last_codon: int = 0
 
 
 def exon_skip_effect(consequence: ConsequenceType, intron: str | None,
@@ -150,6 +152,8 @@ def exon_skip_effect(consequence: ConsequenceType, intron: str | None,
         has_stop=start <= st.cds_end <= end,
         penultimate=exon == st.n_exons - 1,
         pct_from_exon=((st.cds_end - lo + 1) / cds_len) if coding and cds_len else 0.0,
+        first_codon=(lo - st.cds_start) // 3 + 1 if coding else 0,
+        last_codon=(hi - st.cds_start) // 3 + 1 if coding else 0,
     )
 
 

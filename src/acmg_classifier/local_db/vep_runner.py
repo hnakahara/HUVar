@@ -7,6 +7,8 @@ Supports batched execution (default 5000 variants per VEP invocation), with
 several invocations run concurrently for large batches.
 """
 from __future__ import annotations
+
+import re
 import json
 import math
 import subprocess
@@ -92,6 +94,52 @@ def _parse_intron_distance(hgvs_c: str | None) -> int | None:
     return None
 
 
+# HGVS intronic indel: c.<anchor><+|-><offset>[_<anchor><+|-><offset>]<op>
+_INTRONIC_INDEL_RE = re.compile(
+    r"^c\.[-*]?\d+([+-])(\d+)(?:_[-*]?\d+([+-])(\d+))?(del|dup|ins|delins)")
+_SPLICE_RECHECK = frozenset({
+    ConsequenceType.SPLICE_DONOR, ConsequenceType.SPLICE_ACCEPTOR,
+    ConsequenceType.FRAMESHIFT, ConsequenceType.INFRAME_DELETION,
+    ConsequenceType.INFRAME_INSERTION, ConsequenceType.STOP_GAINED,
+})
+
+
+def hgvs_splice_correction(consequence: ConsequenceType,
+                           hgvs_c: str | None) -> ConsequenceType:
+    """Re-read a splice-site indel from its HGVS (3'-shifted) position.
+
+    VEP calls the consequence at the input position, which the VCF gives
+    left-aligned, but writes the HGVS 3'-shifted. A duplication or deletion in
+    a repeat next to an exon boundary (c.138+2dup, c.1678+3_1678+6del,
+    c.604+3_604+6dup) is then placed over the +1/+2 dinucleotide (or into the
+    exon) by left alignment, and VEP reports splice_donor_variant or a
+    frameshift although the HGVS-normalised event keeps the GT / AG intact.
+    Such indels -- every named position at intronic offset >= 3, a single-base
+    duplication of +2 (GT -> GTT) or an insertion after +2 -- are reported as
+    splice_region_variant (offset <= 8) or intron_variant instead. Indels that
+    name +1 / +2 / -1 / -2 in a range (c.351+1_351+2dup) keep VEP's call: the
+    VCEPs treat them as canonical."""
+    if consequence not in _SPLICE_RECHECK or not hgvs_c:
+        return consequence
+    m = _INTRONIC_INDEL_RE.match(hgvs_c.split(":")[-1])
+    if not m:
+        return consequence
+    s1, o1 = m.group(1), int(m.group(2))
+    s2, o2 = (m.group(3), int(m.group(4))) if m.group(3) else (s1, o1)
+    if s1 != s2:
+        return consequence
+    op = m.group(5)
+    lo = min(o1, o2)
+    spared = lo >= 3
+    if not spared and s1 == "+" and o1 == o2 == 2 and op == "dup":
+        spared = True                       # c.N+2dup: GT -> GTT
+    if not spared and s1 == "+" and op == "ins" and m.group(3) and lo == 2:
+        spared = True                       # c.N+2_N+3insX
+    if not spared:
+        return consequence
+    return ConsequenceType.SPLICE_REGION if lo <= 8 else ConsequenceType.INTRON
+
+
 def _is_mane_plus_clinical(tc: dict[str, Any]) -> bool:
     """True when VEP (``--mane``) flags the transcript as MANE Plus Clinical.
 
@@ -124,6 +172,7 @@ def _parse_transcript(tc: dict[str, Any]) -> ConsequenceInfo | None:
 
     hgvs_c = tc.get("hgvsc")
     hgvs_p = tc.get("hgvsp")
+    consequence = hgvs_splice_correction(consequence, hgvs_c)
     exon = tc.get("exon")
     intron = tc.get("intron")
     amino_acids = tc.get("amino_acids")

@@ -9,7 +9,8 @@ Inputs: the eRepo export converted to CSV (``Gene``, ``RefSeq (NM_)``, ``HGVSc``
 ``Assertion``, ``Applied Evidence Codes (Met)``) and the TransVar-converted VCF
 whose INFO/ID carries ``GENE:HGVSc`` (the same files used for the benchmark).
 Variants with conflicting assertions across eRepo records are kept with all
-assertions joined by ``|`` and flagged ``conflict=1``.
+assertions joined by ``|`` and flagged ``conflict=1``. ``hgvs_p`` is the protein
+change of the eRepo record (``HGVSp``; used for eRepo PS1 comparators).
 
 Usage::
 
@@ -62,7 +63,7 @@ def main() -> None:
     a.out.parent.mkdir(parents=True, exist_ok=True)
     with a.out.open("w", encoding="utf-8") as fh:
         fh.write(f"# ClinGen eRepo classifications (snapshot {a.snapshot})\n")
-        fh.write("variant_id\tgene\ttranscript\thgvs_c\tassertion\tmet_codes\tconflict\n")
+        fh.write("variant_id\tgene\ttranscript\thgvs_c\tassertion\tmet_codes\tconflict\thgvs_p\n")
         for v in sorted(by_var):
             rs = by_var[v]
             assertions = sorted({_ASSERT.get(r["Assertion"].strip().lower(), r["Assertion"].strip())
@@ -72,7 +73,9 @@ def main() -> None:
             r0 = rs[0]
             fh.write("\t".join([v, r0["Gene"], r0.get("RefSeq (NM_)", ""), r0["HGVSc"],
                                 "|".join(assertions), ",".join(codes),
-                                "1" if len(assertions) > 1 else "0"]) + "\n")
+                                "1" if len(assertions) > 1 else "0",
+                                next((x.get("HGVSp", "").strip() for x in rs
+                                      if x.get("HGVSp", "").strip()), "")]) + "\n")
     print(f"wrote {len(by_var)} variants -> {a.out}")
 
 

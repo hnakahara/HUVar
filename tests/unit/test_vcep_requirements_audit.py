@@ -71,13 +71,21 @@ def _ps1(tmp_path, rows):
     return PS1Evaluator(cfg)
 
 
-def test_map2k1_uses_the_aligned_map2k2_residue(tmp_path):
+@pytest.fixture
+def no_erepo_ps1(monkeypatch):
+    """Isolate the paralogue route from the eRepo same-gene comparators (the
+    snapshot holds MAP2K1 c.389A>G p.Tyr130Cys as Pathogenic)."""
+    monkeypatch.setattr("acmg_classifier.criteria.vcep_comparators.erepo_same_aa_comparators",
+                        lambda *a, **k: [])
+
+
+def test_map2k1_uses_the_aligned_map2k2_residue(tmp_path, no_erepo_ps1):
     rows = [("1", "MAP2K2", "NP_2:p.Tyr134Cys", "Y134C", 134, "Pathogenic", "x", 2)]
     r = _ps1(tmp_path, rows).evaluate(_V, _ann("MAP2K1", 130, "Y/C"))
     assert r.triggered and r.strength == S.STRONG and "paralogue" in r.evidence
 
 
-def test_map2k1_same_number_in_map2k2_is_not_analogous(tmp_path):
+def test_map2k1_same_number_in_map2k2_is_not_analogous(tmp_path, no_erepo_ps1):
     rows = [("1", "MAP2K2", "NP_2:p.Tyr130Cys", "Y130C", 130, "Pathogenic", "x", 2)]
     assert not _ps1(tmp_path, rows).evaluate(_V, _ann("MAP2K1", 130, "Y/C")).triggered
 

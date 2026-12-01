@@ -69,6 +69,13 @@ def _ps1_strength(hits) -> CriterionStrength:
     return CriterionStrength.STRONG if has_pathogenic else CriterionStrength.MODERATE
 
 
+def _src(hits) -> str:
+    """Evidence label of the comparator source(s): ClinVar and / or eRepo."""
+    erepo = any((h.variation_id or "").startswith("eRepo:") for h in hits)
+    clinvar = any(not (h.variation_id or "").startswith("eRepo:") for h in hits)
+    return "ClinVar + eRepo" if erepo and clinvar else "eRepo" if erepo else "ClinVar"
+
+
 def _cap(strength: CriterionStrength, ceiling: CriterionStrength | None) -> CriterionStrength:
     """Clamp a PS1 strength to the gene's VCEP ceiling (e.g. RMRP → Supporting)."""
     if ceiling is None or _RANK[strength] <= _RANK[ceiling]:
@@ -211,6 +218,18 @@ class PS1Evaluator(CriterionEvaluator):
             exclude_alt=variant.alt,
             min_stars=self._min_stars,
         )
+        # eRepo (VCEP-classified) P / LP variants with the same amino-acid change
+        # that ClinVar does not return at the required stars.
+        from acmg_classifier.criteria.vcep_comparators import erepo_same_aa_comparators
+        def _allele(h):
+            return (str(h.chrom).removeprefix("chr"), int(h.pos), h.ref, h.alt) \
+                if h.chrom is not None and h.pos else None
+        seen = {_allele(h) for h in hits}
+        hits = list(hits) + [
+            h for h in erepo_same_aa_comparators(
+                pc.gene_symbol, pc.hgvs_p, variant.assembly.value,
+                exclude=f"{variant.chrom}:{variant.pos}:{variant.ref}:{variant.alt}")
+            if _allele(h) not in seen]
         from acmg_classifier.criteria.vcep_comparators import filter_comparators
         hits, vcep_note = filter_comparators(
             pc.gene_symbol, "PS1", hits, variant.assembly.value,
@@ -252,10 +271,10 @@ class PS1Evaluator(CriterionEvaluator):
                     strength = _cap(tiered, self._spec.max_strength(pc.gene_symbol))
                     return CriteriaResult.met(
                         ACMGCriterion.PS1, strength,
-                        f"ClinVar same AA (different nucleotide), {text}: {ids}{note}")
+                        f"{_src(hits)} same AA (different nucleotide), {text}: {ids}{note}")
             strength = _cap(_ps1_strength(hits), self._spec.max_strength(pc.gene_symbol))
             evidence = (
-                f"ClinVar same AA (different nucleotide), comparator {strength.value}: "
+                f"{_src(hits)} same AA (different nucleotide), comparator {strength.value}: "
                 f"{ids}{note}"
             )
             return CriteriaResult.met(ACMGCriterion.PS1, strength, evidence)

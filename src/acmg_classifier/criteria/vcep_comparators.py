@@ -17,6 +17,7 @@ pathogenic) comparators are accepted (``pathogenic_only``).
 from __future__ import annotations
 
 import csv
+import re
 from functools import lru_cache
 from pathlib import Path
 from typing import NamedTuple, Optional
@@ -109,3 +110,120 @@ def filter_comparators(
     note = (f"{gene} VCEP requires a VCEP-classified comparator: "
             f"{len(kept)}/{len(hits)} ClinVar comparator(s) accepted")
     return kept, note
+
+
+_P_MISSENSE = re.compile(r"^p\.\(?([A-Z][a-z]{2}\d+[A-Z][a-z]{2})\)?$")
+
+
+def _protein_key(hgvs_p: Optional[str]) -> Optional[str]:
+    """``Arg12Cys`` from ``NP_x:p.Arg12Cys`` / ``p.(Arg12Cys)``; None unless a
+    single-residue missense change."""
+    if not hgvs_p:
+        return None
+    m = _P_MISSENSE.match(hgvs_p.split(":")[-1].strip())
+    if not m or m.group(1).endswith("Ter"):
+        return None
+    return m.group(1)
+
+
+@lru_cache(maxsize=4)
+def load_erepo_by_protein(assembly: str) -> dict[tuple[str, str], tuple[tuple[str, str, str], ...]]:
+    """``{(gene, "Arg12Cys"): ((variant_id, assertion, hgvs_c), ...)}`` for the eRepo
+    variants with a Pathogenic / Likely pathogenic record and no benign record,
+    from the ``hgvs_p`` column of the snapshot."""
+    hg = "hg38" if assembly == "GRCh38" else "hg19"
+    path = _REPO / "resources" / assembly / f"erepo_classifications_{hg}.tsv"
+    out: dict[tuple[str, str], list[tuple[str, str, str]]] = {}
+    if not path.exists():
+        return {}
+    with path.open(encoding="utf-8") as fh:
+        rows = csv.DictReader((ln for ln in fh if not ln.startswith("#")), delimiter="\t")
+        for r in rows:
+            key = _protein_key(r.get("hgvs_p"))
+            calls = [a.strip() for a in (r.get("assertion") or "").split("|") if a.strip()]
+            plp = [a for a in calls if "pathogenic" in a.lower()]
+            # Usable when some record is P / LP and none is benign (a later VUS
+            # record of another curation does not cancel the VCEP's P / LP).
+            if key is None or not plp or any("benign" in a.lower() for a in calls):
+                continue
+            assertion = ("Pathogenic" if any(a.lower() == "pathogenic" for a in plp)
+                         else "Likely pathogenic")
+            out.setdefault((r["gene"], key), []).append(
+                (r["variant_id"], assertion, r.get("hgvs_c") or ""))
+    return {k: tuple(v) for k, v in out.items()}
+
+
+def erepo_same_aa_comparators(
+    gene: Optional[str], hgvs_p: Optional[str], assembly: str, exclude: Optional[str] = None,
+) -> list[ClinVarRecord]:
+    """eRepo P / LP variants with the same amino-acid change as ``hgvs_p`` in
+    ``gene`` (a different nucleotide change), as PS1 comparators. A VCEP that
+    classified such a variant usually used it for PS1 even when its ClinVar
+    record has fewer than the required stars or is not yet updated (11-30
+    snapshot: GCK, PAX6). ``exclude`` is the evaluated variant's key
+    ``chrom:pos:ref:alt`` (with or without "chr")."""
+    key = _protein_key(hgvs_p)
+    if not gene or key is None:
+        return []
+    ex = None
+    if exclude:
+        c, p, r, a = exclude.split(":")
+        ex = f"{_strip_chr(c)}:{p}:{r}:{a}"
+    out: list[ClinVarRecord] = []
+    for vid, assertion, hgvs_c in load_erepo_by_protein(assembly).get((gene, key), ()):
+        chrom, pos, ref, alt = vid.split(":")
+        if ex is not None and f"{_strip_chr(chrom)}:{pos}:{ref}:{alt}" == ex:
+            continue
+        out.append(ClinVarRecord(
+            variation_id=f"eRepo:{gene}:{hgvs_c}", clinical_significance=assertion,
+            review_status="reviewed by expert panel (ClinGen eRepo)", star_rating=3,
+            gene_symbol=gene, hgvs_c=hgvs_c, hgvs_p=f"p.{key}",
+            chrom=chrom, pos=int(pos), ref=ref, alt=alt))
+    return out
+
+
+_C_CODING = re.compile(r"c\.(\d+)")
+
+
+@lru_cache(maxsize=1)
+def erepo_plp_codons() -> dict[str, tuple[tuple[int, str], ...]]:
+    """``{gene: ((codon, hgvs_c), ...)}`` for the eRepo variants with a Pathogenic /
+    Likely pathogenic record and no benign record, placed at the codon of their
+    first coding c. position (a canonical splice variant at c.976-1 sits at the
+    codon of c.976). UTR / non-coding variants are skipped. Protein positions do
+    not depend on the genome build, so the GRCh38 snapshot is read (GRCh37 when
+    it is the only one present)."""
+    path = None
+    for asm, hg in (("GRCh38", "hg38"), ("GRCh37", "hg19")):
+        cand = _REPO / "resources" / asm / f"erepo_classifications_{hg}.tsv"
+        if cand.exists():
+            path = cand
+            break
+    if path is None:
+        return {}
+    out: dict[str, list[tuple[int, str]]] = {}
+    with path.open(encoding="utf-8") as fh:
+        rows = csv.DictReader((ln for ln in fh if not ln.startswith("#")), delimiter="\t")
+        for r in rows:
+            calls = [a.strip() for a in (r.get("assertion") or "").split("|") if a.strip()]
+            if not any("pathogenic" in a.lower() for a in calls) or any(
+                    "benign" in a.lower() for a in calls):
+                continue
+            hgvs_c = (r.get("hgvs_c") or "").strip()
+            m = _C_CODING.match(hgvs_c)
+            if m is None:
+                continue
+            out.setdefault(r["gene"], []).append(((int(m.group(1)) + 2) // 3, hgvs_c))
+    return {k: tuple(v) for k, v in out.items()}
+
+
+def erepo_plp_in_codons(gene: Optional[str], lo: int, hi: int,
+                        exclude_hgvs_c: Optional[str] = None) -> list[str]:
+    """HGVS c. of the eRepo P / LP variants of ``gene`` placed in codons
+    ``lo``-``hi`` (inclusive), excluding ``exclude_hgvs_c`` (the evaluated
+    variant; a transcript prefix is ignored)."""
+    if not gene:
+        return []
+    ex = (exclude_hgvs_c or "").split(":")[-1]
+    return [c for codon, c in erepo_plp_codons().get(gene, ())
+            if lo <= codon <= hi and c != ex]

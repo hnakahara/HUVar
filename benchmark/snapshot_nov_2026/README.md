@@ -11,12 +11,14 @@ the manuscript. GRCh38 counts; GRCh37 behaves the same.
 * `inputs/erepo-original_nov_2026.csv` -- one row per non-retracted record (13,990), benchmark
   CSV format plus provenance columns;
 * `inputs/erepo_hg38_nov_2026.vcf` / `erepo_hg19_nov_2026.vcf` -- one record per `GENE:HGVSc`
-  (13,571 / 13,570), from the ClinGen Allele Registry genomic HGVS of each record and the GRCh38
-  FASTA, left-normalised. No TransVar step: the genomic HGVS is the record's own coordinate, so
-  the `fix_vcf_from_erepo_hgvs.py` correction is no longer needed. GRCh37 records are the GRCh38
-  ones shifted by the offset between the two genomic HGVS starts (no GRCh37 FASTA was available);
-  checked against the May GRCh37 VCF: 9,964 / 9,967 shared SNVs identical (the 3 differences are
-  May errors, below) and all 1,470 shared indels consistent. Five records whose eRepo entry has no
+  (13,571 / 13,570), from the ClinGen Allele Registry genomic HGVS of each record and the GRCh38 /
+  GRCh37 FASTA (`--fasta37`, GRCh37.p13), left-normalised. No TransVar step: the genomic HGVS is
+  the record's own coordinate, so the `fix_vcf_from_erepo_hgvs.py` correction is no longer needed.
+  The GRCh37 VCF was first built by shifting the GRCh38 records by the offset between the two
+  genomic HGVS starts; rebuilding it from the GRCh37 genomic HGVS and the GRCh37 FASTA gave the
+  identical 13,570 records, and every REF allele matches GRCh37.p13. Against the May GRCh37 VCF:
+  9,964 / 9,967 shared SNVs identical (the 3 differences are May errors, below) and all 1,470
+  shared indels consistent. Five records whose eRepo entry has no
   genomic HGVS (RPE65 c.1_1602del, PAH c.913_1199del, three RUNX1 indels) keep their May coordinate.
   378 records have no transcript c. expression (mitochondrial `m.` variants, copy-number variants)
   and are not in the VCF, as before (`inputs/erepo_build_log_nov_2026.tsv`).

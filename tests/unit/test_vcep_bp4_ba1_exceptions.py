@@ -165,7 +165,8 @@ def test_bmpr2_bp4_requires_all_three():
 
 
 @pytest.mark.parametrize("gene,hgvs_c,blocked", [
-    ("GAA", "c.-32-13T>G", True), ("RUNX1", "c.-59-9G>A", True),
+    # RUNX1 applies splice BP4 to 5'UTR introns (bp4.BP4_NONCODING_GENES)
+    ("GAA", "c.-32-13T>G", True), ("RUNX1", "c.-59-9G>A", False),
     ("SLC9A6", "c.-57+27T>G", True), ("NOSPEC", "NM_1.1:c.-20+5G>A", True),
     ("NOSPEC", "c.100+30G>A", False), ("NOSPEC", "c.-30G>A", False),
 ])

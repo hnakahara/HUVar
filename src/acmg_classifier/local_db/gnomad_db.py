@@ -36,9 +36,35 @@ def _select_expr(cols: set[str]) -> str:
     )
 
 
+# gnomAD v4.1 joint (exome + genome) VCF FILTER values that flag a failure in
+# ONE dataset only: EXOMES_FILTERED = failed the exome filters but passed the
+# genome filters (or absent from genomes); GENOMES_FILTERED the reverse.
+# BOTH_FILTERED = failed in both. A single-dataset flag still leaves a dataset
+# that passed QC — typically genome-only sites outside the exome capture (deep
+# UTR / intronic variants) — so it is not treated as a QC failure; the record is
+# marked (GnomADData.filter_flag) and BA1/BS1 name the flag in their evidence.
+_JOINT_ONE_DATASET = frozenset({"EXOMES_FILTERED", "GENOMES_FILTERED"})
+
+
+def _filter_tokens(filters) -> list[str]:
+    if filters is None:
+        return []
+    return [t for t in str(filters).replace(",", ";").upper().split(";")
+            if t.strip() not in ("", "PASS", ".")]
+
+
 def _pass_filter(filters) -> bool:
-    """gnomAD FILTER conventions: None / "" / "PASS" / "." mean passed QC."""
-    return filters is None or str(filters).strip().upper() in ("", "PASS", ".")
+    """gnomAD FILTER conventions: None / "" / "PASS" / "." mean passed QC; the
+    v4.1 joint single-dataset flags (EXOMES_FILTERED / GENOMES_FILTERED) also
+    pass, BOTH_FILTERED and every per-dataset filter (AC0, AS_VQSR,
+    InbreedingCoeff, RF, ...) fail."""
+    return all(t.strip() in _JOINT_ONE_DATASET for t in _filter_tokens(filters))
+
+
+def _one_dataset_flag(filters) -> str | None:
+    """The joint single-dataset flag of a passing record, or None."""
+    toks = [t.strip() for t in _filter_tokens(filters)]
+    return ";".join(toks) if toks and all(t in _JOINT_ONE_DATASET for t in toks) else None
 
 
 def _merge_rows(rows: list) -> GnomADData:
@@ -99,6 +125,11 @@ def _merge_rows(rows: list) -> GnomADData:
         an_grpmax=best[13] if has_grpmax else None,
         af_non_cancer=af_non_cancer,
         filter_pass=bool(pass_rows),
+        # Every passing row carries a joint single-dataset flag (no clean PASS
+        # row): keep the flag so the frequency criteria can name it.
+        filter_flag=(_one_dataset_flag(pass_rows[0][11])
+                     if pass_rows and all(_one_dataset_flag(r[11]) for r in pass_rows)
+                     else None),
     )
 
 

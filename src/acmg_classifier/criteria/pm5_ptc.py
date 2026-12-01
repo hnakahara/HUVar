@@ -262,7 +262,15 @@ def evaluate_pm5_ptc(
         return _S.SUPPORTING, (f"PM5_PTC ({gene}, HBOP VCEP): PTC codon {codon} "
                                f"upstream of {aa}")
 
-    # BRCA1 / BRCA2
+    # BRCA1 / BRCA2. BRCA1 exons 8(9) / 9(10) (c.548-c.670): a truncating
+    # variant there is removed by the natural Δ(E8,9)[Δ(E9,10)] isoform, so PVS1
+    # and PM5 are N/A whatever exon the PTC falls in (Table 4 "PM5_N/A").
+    cpos = _variant_cpos(pc)
+    if gene == "BRCA1" and cpos is not None and 548 <= cpos <= 670 \
+            and not re.match(r"c\.[-*]", (pc.hgvs_c or "").split(":")[-1]):
+        return _S.NOT_MET, (f"PM5_PTC (BRCA1): variant at c.{cpos} in exons 8(9)-9(10) "
+                            "(c.548-670; rescue by in-frame skipping) — not applicable "
+                            "(ENIGMA Table 4)")
     exon, strength = brca_exon_strength(gene, codon)
     if strength is None:
         return _S.NOT_MET, (f"PM5_PTC ({gene}): PTC codon {codon} in exon {exon} "

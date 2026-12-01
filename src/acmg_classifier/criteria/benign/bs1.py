@@ -135,6 +135,9 @@ class BS1Evaluator(CriterionEvaluator):
         # populations with >1 observation, so a single-observation point AF must
         # not establish BS1. Only the explicit point-AF / male-AF bases above
         # replace FAF95.
+        if gd.filter_flag:
+            # gnomAD v4.1 joint record that failed QC in one dataset only.
+            metric += f" [joint FILTER={gd.filter_flag}: passed in the other dataset]"
         self.note(af_metric=metric, af_value=f"{faf:.3g}", bs1_cutoff=f"{threshold:.3g}")
         if metric.startswith("gnomAD popmax AF (FAF95 unavailable)"):
             return CriteriaResult.not_met(

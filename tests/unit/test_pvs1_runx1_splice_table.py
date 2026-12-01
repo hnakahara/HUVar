@@ -18,7 +18,7 @@ def _pc(hgvs_c, cons):
 @pytest.mark.parametrize("hgvs_c,cons,expected", [
     ("c.58+1G>A", C.SPLICE_DONOR, S.NOT_MET),
     ("c.97+1G>A", C.SPLICE_DONOR, S.NOT_MET),
-    ("c.98-1G>A", C.SPLICE_ACCEPTOR, S.NOT_MET),
+    ("c.98-1G>A", C.SPLICE_ACCEPTOR, S.VERY_STRONG),   # v3.1 table: exon 4 skip -> PVS1
     ("c.351+1G>A", C.SPLICE_DONOR, S.VERY_STRONG),
     ("c.352-1G>A", C.SPLICE_ACCEPTOR, S.VERY_STRONG),
     ("c.508+2T>C", C.SPLICE_DONOR, S.VERY_STRONG),

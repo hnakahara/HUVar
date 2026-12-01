@@ -98,6 +98,66 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Fixes from the eRepo discordance review** (revel_manual, GRCh38, 2026-11-30 snapshot;
+  items A-03 / A-05 / A-07 / A-08 / A-09 / A-11 / A-12 of the review workbook):
+  - Splice-site indels are read from the HGVS (3'-shifted) position
+    (`vep_runner.hgvs_splice_correction`). VEP calls the consequence at the left-aligned VCF
+    position, so a duplication / deletion in a repeat next to an exon boundary (c.138+2dup,
+    c.1678+3_1678+6del, c.604+3_604+6dup) was reported as splice_donor_variant or frameshift
+    and given PVS1 although the GT / AG is intact. Indels whose named positions are all at
+    intronic offset >= 3, a single-base +2 duplication or an insertion after +2 are now
+    splice_region_variant (offset <= 8) or intron_variant; ranges naming +1 / +2 keep VEP's
+    call.
+  - RUNX1 PVS1 follows the v3.1 decision tree for SNVs (`trunc_c_bands`): nonsense /
+    frameshift starting in c.1-c.97 (exons absent from isoforms a and b) -> N/A; NMD:
+    nonsense c.98-916, frameshift -1 c.98-758, +1 c.98-779 -> PVS1; beyond -> PVS1_Strong.
+    A frameshift starting in the 5'UTR and running into the CDS is placed at c.1. Splicing
+    table: c.98 acceptor -> PVS1 (was N/A); intron 1 acceptor (c.-59, isoform-c-only start
+    exon) -> N/A.
+  - BRCA1: nonsense / frameshift starting in exons 8(9)-9(10) (c.548-670) -> PVS1 N/A and
+    PM5_PTC N/A whatever exon the PTC falls in (Table 4 "Δ(E8,9)[Δ(E9,10)] rescue expected";
+    `_GeneSpec.trunc_start_na`). ENIGMA Table 4 splice codes also apply to indels at a listed
+    +/-1,2 position when every listed substitution there shares the code (c.670+1del -> N/A).
+  - BP4 from splice prediction for UTR and 5'UTR-intron variants in the genes whose VCEP
+    applies it to non-coding variants (`bp4.BP4_NONCODING_GENES`: Brain Malformations, MYOC,
+    DICER1, RPGR, RS1, RASopathy, LGMD, RUNX1).
+  - SERPINC1: the six founder variants excluded from BS1 are excluded from BA1 as well.
+  - PS1 also takes VCEP-classified comparators from the eRepo snapshot
+    (`vcep_comparators.erepo_same_aa_comparators`): P / LP variants with the same amino-acid
+    change and no benign record, when ClinVar does not return them at the required stars.
+    `erepo_classifications_*.tsv` gain an `hgvs_p` column
+    (`scripts/build_erepo_classifications.py`).
+
+- **Fixes from the eRepo discordance review, second batch** (items A-13 / A-15 / A-16 /
+  A-20 / A-21 / A-22 / A-25 / A-28 / A-30-A-35 / A-39-A-42; PVS1 items follow each gene's
+  decision tree):
+  - BP7: the Walker +7 / -21 range also covers splice_region_variant calls (VEP calls +7 / +8
+    splice region; ACADVL, ABCD1, GALT, ITGA2B were missed). UTR variants get BP7 on the same
+    splice and conservation gates for the VCEPs whose BP7 text names non-coding / UTR variants
+    (`bp7.BP7_NONCODING_GENES`: RASopathy incl. LZTR1, Brain Malformations, MYOC, RPGR, RS1,
+    LGMD v2.0, RUNX1). NF1 BP7 no longer requires conservation (GN109 names none).
+  - gnomAD v4.1 joint records flagged `EXOMES_FILTERED` / `GENOMES_FILTERED` (failed in one
+    dataset, passed or absent in the other) count as passing QC for BA1 / BS1 / BS2 / PM2;
+    `BOTH_FILTERED` and per-dataset filters still fail. The flag is kept in
+    `GnomADData.filter_flag` and named in the BA1 / BS1 evidence. These records (mostly
+    genome-only UTR / intronic sites) were reported as "No valid gnomAD record".
+  - PVS1 per decision tree: LDLR spec (FH VCEP Figure 1: nonsense / frameshift before codon
+    830 -> PVS1, from codon 830 -> Moderate; in-frame skips of exons 1-17 -> Strong, exon 18 ->
+    Moderate; initiation codon -> Moderate). POLG spec (NMD escape in the polymerase domain ->
+    Strong, critical region). CAPN3 NMD boundary codon 795. ADA / DCLRE1C trees: NMD
+    boundaries (codons 342 / 368) and the ">10% removed -> Strong only with >=1 pathogenic
+    variant downstream / within the deleted region, else Moderate" rule, read from the VCEP's
+    eRepo P / LP (`vcep_comparators.erepo_plp_in_codons`, `_GeneSpec.downstream_p_rule`);
+    DCLRE1C initiation codon -> Supporting (closest in-frame start p.Met8, no pathogenic
+    variant upstream). GJB2 initiation codon -> Moderate (SVI flowchart). New
+    `vcep_pvs1_splice_exons.tsv` rows: BMPR2 exons 2/3/4/6 Strong (critical domains), ITGA2B
+    exons 7/8/10/13/15 (beta-propeller) and 29 (transmembrane) Strong, LDLR, and LZTR1 exons
+    2/3/6/18 PVS1 (not in the tree's in-frame exon list). SCN8A: a null consequence on the MANE
+    Plus Clinical NM_014191.4 (exon 5N) is scored when the MANE Select one is not (the tree
+    names both isoforms biologically relevant). ENIGMA Table 4: a deletion / delins whose
+    range removes listed +/-1,2 sites takes their shared code (BRCA1 c.3991_4096+10delinsAT
+    -> Moderate, BRCA2 c.672_681+23del -> N/A).
+
 - **VCEP requirements audit (all genes, automated criteria).** Corrections where the
   result differed from the specification text:
   - PS1 paralogue: MAP2K1/MAP2K2 and SOS1/SOS2 comparators are looked up at the aligned

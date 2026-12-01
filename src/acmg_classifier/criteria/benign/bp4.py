@@ -126,6 +126,33 @@ def _squirls_bp4(score: float) -> CriterionStrength | None:
 
 _UTR5_INTRON_RE = re.compile(r"c\.-\d+[+-]\d+")
 
+# Genes whose VCEP applies splice-prediction BP4 to non-coding variants as well
+# (UTR exons and the introns 5' of the coding start), not only to synonymous /
+# intronic ones:
+#   * spec text names them -- Brain Malformations (AKT3 / MTOR / PIK3CA / PIK3R2:
+#     "synonymous, intronic positions ... or noncoding variants in the UTRs");
+#     MYOC ("apply BP4 to noncoding variants using SpliceAI"); DICER1
+#     ("synonymous/intronic/non-coding variants"); RPGR / RS1 ("synonymous
+#     variants or noncoding variants: SpliceAI <= 0.1"); RASopathy (GN004: the
+#     BP7 rule "is also applicable for ... non-coding variants and should be used
+#     in conjunction with BP4");
+#   * LGMD VCEP (ANO5, CAPN3, DYSF, SGCA/B/D/G): "for variants that may affect
+#     splicing, use SpliceAI <= 0.05" (any variant; the eRepo applies it to UTR
+#     and 5'UTR-intron variants);
+#   * RUNX1: the spec names synonymous / intronic variants, and the MM-VCEP
+#     applies the same SpliceAI <= 0.20 BP4 to 5'/3'UTR and 5'UTR-intron
+#     variants throughout the eRepo.
+# Not here: ABCD1 ("not applicable for UTR variants"), HBB / HBA2 and CEP290
+# (non-coding BP4 needs CADD as well).
+BP4_NONCODING_GENES = frozenset({
+    "AKT3", "MTOR", "PIK3CA", "PIK3R2", "MYOC", "DICER1", "RPGR", "RS1",
+    "BRAF", "HRAS", "KRAS", "MAP2K1", "MAP2K2", "MRAS", "NRAS", "PPP1CB", "PTPN11",
+    "RAF1", "RIT1", "RRAS2", "SHOC2", "SOS1", "SOS2",
+    "ANO5", "CAPN3", "DYSF", "SGCA", "SGCB", "SGCD", "SGCG",
+    "RUNX1",
+})
+_UTR_CONSEQUENCES = (ConsequenceType.FIVE_PRIME_UTR, ConsequenceType.THREE_PRIME_UTR)
+
 
 def _bare_c(hgvs_c: str | None) -> str:
     """'NM_x:c.-32-13T>G' -> 'c.-32-13T>G' ("" when absent)."""
@@ -320,7 +347,7 @@ class BP4Evaluator(CriterionEvaluator):
             ConsequenceType.SPLICE_REGION,
             ConsequenceType.INTRON,
             ConsequenceType.SYNONYMOUS,
-        ):
+        ) or (pc.consequence in _UTR_CONSEQUENCES and gene in BP4_NONCODING_GENES):
             if scope == "missense_only":
                 return CriteriaResult.not_met(
                     ACMGCriterion.BP4, f"{gene}: BP4 applies to missense variants only per VCEP",
@@ -358,7 +385,7 @@ class BP4Evaluator(CriterionEvaluator):
             # splice predictors are not reliable enough here to support a benign
             # call (e.g. GAA c.-32-13T>G, a common pathogenic splice variant, has
             # a low SpliceAI score), so splice-based BP4 is not applied (all genes).
-            if _UTR5_INTRON_RE.match(_bare_c(pc.hgvs_c)):
+            if _UTR5_INTRON_RE.match(_bare_c(pc.hgvs_c)) and gene not in BP4_NONCODING_GENES:
                 return CriteriaResult.not_met(
                     ACMGCriterion.BP4,
                     f"{pc.hgvs_c}: intron 5' of the coding start (5'UTR intron) — "

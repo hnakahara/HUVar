@@ -186,6 +186,10 @@ def test_enigma_table4_splice_sites(gene, tx, hgvs_c, want, rna):
 
 
 def test_enigma_unlisted_site_defers_to_generic_tree():
-    # A deletion at a donor is not in the substitution table -> generic tree (None).
+    # An indel at a listed +/-1,2 position takes the code all listed
+    # substitutions there share (c.301+1: PVS1_Supporting); a substitution type
+    # the table does not list keeps deferring to the generic tree (None).
+    r = _ev("BRCA1", "NM_007294.4", CT.SPLICE_DONOR, hgvs_c="NM_007294.4:c.301+1del")
+    assert r is not None and r[0] == S.SUPPORTING
     assert _ev("BRCA1", "NM_007294.4", CT.SPLICE_DONOR,
-               hgvs_c="NM_007294.4:c.301+1del") is None
+               hgvs_c="NM_007294.4:c.81+1del") is None          # position not listed

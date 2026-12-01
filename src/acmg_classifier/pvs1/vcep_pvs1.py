@@ -98,6 +98,11 @@ class _GeneSpec:
     trunc_nmd: tuple[CriterionStrength, CriterionStrength | None] | None = None
     splice_exclude_donor_introns: frozenset[int] = frozenset()
     trunc_exception_bands: tuple[tuple[int, int], ...] | None = None
+    # Inclusive c. ranges where a nonsense / frameshift is N/A by where the
+    # variant STARTS, whatever exon its PTC falls in: the exon holding it is
+    # removed by a natural in-frame skipping isoform (ENIGMA Table 4: BRCA1
+    # exons 8(9) / 9(10), c.548-c.670, "Δ(E8,9)[Δ(E9,10)] rescue expected").
+    trunc_start_na: tuple[tuple[int, int], ...] | None = None
     # Truncation bands keyed on the PTC codon (new stop for frameshifts) instead
     # of the first altered codon (ENIGMA BRCA1/BRCA2 Table 4: "weight determined
     # by the exon where the termination codon occurs").
@@ -163,6 +168,13 @@ class _GeneSpec:
     # Canonical splice alleles the VCEP's splicing table marks N/A although their
     # site has a strength (DDX41 "PVS1_N/A for c.434+2T>C" / "c.1549+2T>C").
     splice_na_alleles: frozenset[str] = frozenset()
+    # SCID VCEP gene trees (ADA, DCLRE1C): a role-unknown branch removing >10% of
+    # the protein is PVS1_Strong only when >=1 pathogenic variant is present
+    # downstream of the truncation (NMD-escape nonsense / frameshift, out-of-frame
+    # skip of the stop-codon or penultimate exon) or within the deleted region
+    # (in-frame exon skip), otherwise PVS1_Moderate. "Pathogenic variant" is read
+    # from the VCEP's own P / LP classifications in the eRepo snapshot.
+    downstream_p_rule: bool = False
 
 
 _SPECS: dict[str, _GeneSpec] = {
@@ -279,6 +291,7 @@ _SPECS: dict[str, _GeneSpec] = {
         trunc_bands=((1, 183, _S.VERY_STRONG), (184, 224, _S.NOT_MET),
                      (225, 1854, _S.VERY_STRONG), (1855, 1863, _S.NOT_MET)),
         trunc_ptc=True, start_lost=_S.VERY_STRONG, splice=None, deletion=None,
+        trunc_start_na=((548, 670),),
     ),
     "BRCA2": _GeneSpec(
         gene="BRCA2", transcript="NM_000059.4", aa_len=3418,
@@ -418,11 +431,14 @@ _SPECS: dict[str, _GeneSpec] = {
     # single coding exon (exon 2 = last exon) so NMD is never predicted — the
     # generic tree under-calls. Truncations removing >10% of the protein
     # (codon ≤204) → PVS1; the last <10% (role of C-terminus less established) →
-    # PVS1_Moderate.
+    # PVS1_Moderate. Initiation codon: the Hearing Loss VCEP (GN005) follows
+    # the SVI flowchart, whose initiation-codon arm tops out at PVS1_Moderate
+    # (>=1 pathogenic variant, e.g. c.35delG, upstream of the closest in-frame
+    # start p.Met34).
     "GJB2": _GeneSpec(
         gene="GJB2", transcript="NM_004004.6", aa_len=226,
         trunc_bands=((1, 204, _S.VERY_STRONG), (205, 226, _S.MODERATE)),
-        start_lost=None, splice=_S.VERY_STRONG, deletion=_S.VERY_STRONG,
+        start_lost=_S.MODERATE, splice=_S.VERY_STRONG, deletion=_S.VERY_STRONG,
     ),
     # FOXG1 (Rett/Angelman VCEP). Intronless (single-exon) gene. Null variants up
     # to p.S468 → PVS1; truncating p.G469–p.Q480 → PVS1_Strong; distal of p.Q480
@@ -600,26 +616,47 @@ _SPECS: dict[str, _GeneSpec] = {
         trunc_bands=((1, 419, _S.VERY_STRONG), (420, 452, _S.SUPPORTING)),
         start_lost=_S.STRONG, splice=_S.VERY_STRONG, deletion=_S.VERY_STRONG,
     ),
-    # RUNX1 (Myeloid Malignancy VCEP, isoform c NM_001754.4). NMD-based:
-    # nonsense/frameshift predicted to undergo NMD → PVS1; C-terminal truncating
-    # variants NOT predicted to undergo NMD → PVS1_Strong. Canonical ±1,2 splice
-    # → PVS1. Full gene deletion → PVS1 (exon 1-3 isoform-c-only deletions are
-    # PVS1_Moderate but require exon-level CNV detail not modelled here).
-    # Canonical splice strengths follow the VCEP "Summary of splicing effects"
-    # table (per intron donor / acceptor): introns 2-3 (c.58 / c.59 / c.97 /
-    # c.98) only affect isoform c -> N/A (the c.98 acceptor is PVS1 only if exon-4
-    # skipping is also shown to truncate isoforms a/b, which is not modelled);
-    # c.351 / c.352 / c.508 (exon 4/5 skipping with frameshift) -> PVS1; c.509 /
-    # c.613 / c.614 / c.805 / c.806 / c.967 (in-frame skipping of exons 6-8 in the
-    # RHD / TAD) and c.968 (cryptic site, last exon = 33% of protein) ->
-    # PVS1_Strong.
+    # RUNX1 (Myeloid Malignancy VCEP v3.1, isoform c NM_001754.4). "RUNX1 PVS1
+    # decision tree for SNVs" (nonsense / frameshift, by the c. position where
+    # the variant starts):
+    #   * c.1-c.97 (exons absent from RUNX1 isoforms a and b) -> N/A (the PM5
+    #     note: "nonsense/frameshift variants before c.98 only affect one of the
+    #     RUNX1 functional transcripts"); a frameshift starting in the 5'UTR and
+    #     running into the CDS is counted from c.1;
+    #   * predicted NMD: nonsense c.98-c.916, frameshift (-1) c.98-c.758,
+    #     frameshift (+1) c.98-c.779 -> PVS1;
+    #   * not predicted NMD, truncated region critical: nonsense c.917-c.1440,
+    #     frameshift (-1) c.759-c.1440, frameshift (+1) c.780-c.1440 ->
+    #     PVS1_Strong.
+    # The NMD rule (trunc_nmd) remains the fallback for truncations the tree
+    # does not place (e.g. in-frame indels creating a stop).
+    # Canonical splice strengths follow the "Summary of splicing effects" table:
+    # c.58 / c.59 / c.97 donor-acceptor (only isoform c affected) -> N/A; c.98
+    # acceptor -> PVS1 (exon 4 skipping frameshifts isoform c and truncates
+    # isoforms a / b; the eRepo applies PVS1 to c.98-2A>G); c.351 / c.352 /
+    # c.508 -> PVS1; c.509 / c.613 / c.614 / c.805 / c.806 / c.967 (in-frame
+    # skipping of exons 6-8 in the RHD / TAD) and c.968 (cryptic site, last
+    # exon = 33% of the protein) -> PVS1_Strong. The intron 1 acceptor (c.-59,
+    # skipping the start-codon exon of isoform c only) is not in the table; it
+    # is N/A by the same isoform-c-only rule (the eRepo gives c.-59-1G>A no
+    # PVS1). Full gene deletion -> PVS1 (exon 1-3 isoform-c-only deletions are
+    # PVS1_Moderate but need exon-level CNV detail not modelled here).
     "RUNX1": _GeneSpec(
         gene="RUNX1", transcript="NM_001754.5", aa_len=480,
         trunc_nmd=(_S.VERY_STRONG, _S.STRONG),
+        trunc_c_bands={
+            "nonsense": ((1, 97, _S.NOT_MET), (98, 916, _S.VERY_STRONG),
+                         (917, 1440, _S.STRONG)),
+            "fs-1": ((1, 97, _S.NOT_MET), (98, 758, _S.VERY_STRONG),
+                     (759, 1440, _S.STRONG)),
+            "fs+1": ((1, 97, _S.NOT_MET), (98, 779, _S.VERY_STRONG),
+                     (780, 1440, _S.STRONG)),
+        },
         start_lost=None, splice=_S.VERY_STRONG, deletion=_S.VERY_STRONG,
         splice_sites={
+            ("acceptor", -59): _S.NOT_MET,
             ("donor", 58): _S.NOT_MET, ("acceptor", 59): _S.NOT_MET,
-            ("donor", 97): _S.NOT_MET, ("acceptor", 98): _S.NOT_MET,
+            ("donor", 97): _S.NOT_MET, ("acceptor", 98): _S.VERY_STRONG,
             ("donor", 351): _S.VERY_STRONG, ("acceptor", 352): _S.VERY_STRONG,
             ("donor", 508): _S.VERY_STRONG,
             ("acceptor", 509): _S.STRONG, ("donor", 613): _S.STRONG,
@@ -710,17 +747,25 @@ _SPECS: dict[str, _GeneSpec] = {
     # SCID VCEP genes (ADA / DCLRE1C / JAK3 / IL7R / IL2RG): in-frame exon
     # skipping (role of region unknown) → PVS1_Strong when >=1 pathogenic
     # variant lies downstream (splice_inframe="strong"); FOXN1 → 10% rule.
+    # ADA-PVS1 / DCLRE1C-PVS1 decision trees (SCID VCEP): NMD unless the PTC lies
+    # in the last exon or the last 50 nt of the penultimate exon (ADA c.1028 /
+    # codon 343 in exon 11; DCLRE1C c.1106 / codon 369 in exon 13). Role-unknown
+    # branches (NMD escape, frameshifting skip without NMD, in-frame skip):
+    # >10% removed -> Strong with >=1 pathogenic variant downstream / within the
+    # deleted region, else Moderate; <10% -> Moderate (downstream_p_rule).
+    # DCLRE1C initiation codon: closest in-frame start p.Met8, no pathogenic
+    # variant upstream of it -> PVS1_Supporting.
     "ADA": _GeneSpec(
         gene="ADA", transcript="NM_000022.4", aa_len=363,
-        trunc_nmd=(_S.VERY_STRONG, None),
+        trunc_nmd=(_S.VERY_STRONG, None), nmd_last_codon=342,
         start_lost=None, splice=_S.VERY_STRONG, deletion=_S.VERY_STRONG,
-        splice_inframe="strong",
+        splice_inframe="10pct", downstream_p_rule=True,
     ),
     "DCLRE1C": _GeneSpec(
         gene="DCLRE1C", transcript="NM_001033855.3", aa_len=692,
-        trunc_nmd=(_S.VERY_STRONG, None),
-        start_lost=None, splice=_S.VERY_STRONG, deletion=_S.VERY_STRONG,
-        splice_inframe="strong",
+        trunc_nmd=(_S.VERY_STRONG, None), nmd_last_codon=368,
+        start_lost=_S.SUPPORTING, splice=_S.VERY_STRONG, deletion=_S.VERY_STRONG,
+        splice_inframe="10pct", downstream_p_rule=True,
     ),
     "JAK3": _GeneSpec(
         gene="JAK3", transcript="NM_000215.4", aa_len=1124,
@@ -1151,17 +1196,44 @@ _SPECS: dict[str, _GeneSpec] = {
         start_lost=None, splice=_S.VERY_STRONG, deletion=_S.VERY_STRONG,
         splice_inframe="10pct",
     ),
+    # CAPN3 PVS1 decision tree (LGMD VCEP): NMD for a premature truncation in
+    # codons 35-795 (PTC codon >= 796 escapes NMD -> 10% rule; no critical region
+    # specified); codons 1-34 -> Moderate (re-initiation).
     "CAPN3": _GeneSpec(
         gene="CAPN3", transcript="NM_000070.3", aa_len=821,
         trunc_nmd=(_S.VERY_STRONG, None), trunc_reinit_moderate=34,
         start_lost=None, splice=_S.VERY_STRONG, deletion=_S.VERY_STRONG,
-        splice_inframe="10pct",
+        splice_inframe="10pct", nmd_last_codon=795,
     ),
     "ANO5": _GeneSpec(
         gene="ANO5", transcript="NM_213599.3", aa_len=913,
         trunc_nmd=(_S.VERY_STRONG, None), trunc_reinit_moderate=34,
         start_lost=None, splice=_S.VERY_STRONG, deletion=_S.VERY_STRONG,
         splice_inframe="10pct",
+    ),
+    # LDLR (FH VCEP, GN013 / Chora et al. 2022 Figure 1, NM_000527.5, 860 aa):
+    # nonsense / frameshift amino-terminal of codon 830 (removes the NPXY
+    # internalisation motif) -> PVS1; at / after codon 830 -> PVS1_Moderate.
+    # Canonical +/-1,2 splice predicting a frameshift in exons 1-17 -> PVS1;
+    # in-frame skip of an exon 1-17 -> PVS1_Strong and exon 18 -> PVS1_Moderate
+    # (vcep_pvs1_splice_exons.tsv). Initiation codon -> PVS1_Moderate. Deletion
+    # of exons 1-17 / whole gene -> PVS1.
+    "LDLR": _GeneSpec(
+        gene="LDLR", transcript="NM_000527.5", aa_len=860,
+        trunc_bands=((1, 829, _S.VERY_STRONG), (830, 860, _S.MODERATE)),
+        start_lost=_S.MODERATE, splice=_S.VERY_STRONG, deletion=_S.VERY_STRONG,
+    ),
+    # POLG (Mitochondrial Disease VCEP, GN014: Abou Tayoun / SVI flowsheet,
+    # NM_002693.3, 1239 aa). NMD -> PVS1. An NMD-escaping truncation (last exon
+    # 23 / last 50 nt of exon 22) lies in the C-terminal polymerase domain
+    # (aa 815-1239), where the VCEP classifies non-truncating pathogenic
+    # variants (eRepo p.Lys1191Asn LP), so the altered region is critical ->
+    # PVS1_Strong (the flowsheet maximum for NMD escape). Splice / initiation
+    # codon / deletions -> generic tree.
+    "POLG": _GeneSpec(
+        gene="POLG", transcript="NM_002693.3", aa_len=1239,
+        trunc_nmd=(_S.VERY_STRONG, None), escape_critical=(815, 1239),
+        start_lost=None, splice=None, deletion=None,
     ),
     # ABCA4 VCEP (GN164): initiation codon → PVS1 (next in-frame Met at p.61,
     # >=44 P/LP variants upstream). Truncations / splice use the generic tree.
@@ -1222,9 +1294,23 @@ def enigma_splice_site(pc) -> tuple[CriterionStrength, str] | None:
     tx = _ENIGMA_TX.get(gene or "")
     if tx is None or (pc.transcript_id or "").split(".")[0] != tx:
         return None
-    m = _ENIGMA_SNV.search((pc.hgvs_c or "").split(":")[-1])
+    hgvs = (pc.hgvs_c or "").split(":")[-1]
+    m = _ENIGMA_SNV.search(hgvs)
     if not m:
-        return None
+        # An indel at a listed +/-1,2 position (c.670+1del) takes the code that
+        # every listed substitution at that position shares.
+        mi = re.match(r"c\.(-?\d+[+-][12])(?:_\S+)?(del|dup|ins|delins)", hgvs)
+        if mi is None:
+            return _enigma_range_deletion(gene, hgvs)
+        codes = {v for k, v in _load_enigma_sites().items()
+                 if k[0] == gene and k[1] == f"c.{mi.group(1)}"}
+        if len({v[0] for v in codes}) != 1:
+            return None
+        strength, _rna, note, source = next(iter(codes))
+        detail = f"; {note}" if note else ""
+        return strength, (f"{gene} VCEP ({source}): {hgvs} at c.{mi.group(1)} "
+                          f"(all listed substitutions at this position) -> "
+                          f"{_LABEL[strength]}{detail}")
     hit = _load_enigma_sites().get((gene, f"c.{m.group(1)}", m.group(2), m.group(3)))
     if hit is None:
         return None
@@ -1236,6 +1322,49 @@ def enigma_splice_site(pc) -> tuple[CriterionStrength, str] | None:
                       f"{m.group(3)} -> {label}{detail}{rna_note}")
 
 
+_C_POS_KEY_RE = re.compile(r"(-?\d+)(?:([+-])(\d+))?$")
+
+
+def _c_pos_key(pos: str) -> tuple[int, int] | None:
+    """Sortable key of a c. position: c.N -> (N, 0), c.N+k -> (N, k), c.N-k ->
+    (N, -k), so that c.4096 < c.4096+1 < c.4096+10 < c.4097-20 < c.4097."""
+    m = _C_POS_KEY_RE.match(pos)
+    if m is None:
+        return None
+    off = int(m.group(3)) if m.group(3) else 0
+    return int(m.group(1)), (-off if m.group(2) == "-" else off)
+
+
+def _enigma_range_deletion(gene: str, hgvs: str) -> tuple[CriterionStrength, str] | None:
+    """A deletion / deletion-insertion whose range removes a listed +/-1,2 site
+    (BRCA1 c.3991_4096+10delinsAT spans c.4096+1/+2; BRCA2 c.672_681+23del spans
+    c.681+1/+2) takes the Table 4 code that every listed substitution at the
+    removed sites shares; None when the sites disagree or none is removed."""
+    m = re.match(r"c\.(-?\d+(?:[+-]\d+)?)_(-?\d+(?:[+-]\d+)?)(del|delins)", hgvs)
+    if m is None:
+        return None
+    lo, hi = _c_pos_key(m.group(1)), _c_pos_key(m.group(2))
+    if lo is None or hi is None:
+        return None
+    hits = {}
+    for k, v in _load_enigma_sites().items():
+        if k[0] != gene:
+            continue
+        key = _c_pos_key(k[1][2:])
+        if key is not None and key[1] in (-2, -1, 1, 2) and lo <= key <= hi:
+            hits.setdefault(k[1], set()).add(v[0])
+    strengths = set().union(*hits.values()) if hits else set()
+    if len(strengths) != 1:
+        return None
+    strength = next(iter(strengths))
+    sites = "/".join(sorted(hits, key=lambda x: _c_pos_key(x[2:])))
+    source = next(v[3] for k, v in _load_enigma_sites().items()
+                  if k[0] == gene and k[1] in hits)
+    return strength, (f"{gene} VCEP ({source}): {hgvs} removes the listed splice "
+                      f"site(s) {sites} (all listed substitutions there) -> "
+                      f"{_LABEL[strength]}")
+
+
 _C_START_RE = re.compile(r"c\.(\d+)(?:_(\d+))?(del|dup|ins|delins)?([ACGTN]*|\d*)")
 
 
@@ -1244,6 +1373,17 @@ def _trunc_kind_and_start(pc) -> tuple[str | None, int | None]:
     frameshift variant from its HGVS c. (coding positions only; intronic / UTR
     offsets give None)."""
     hgvs = (pc.hgvs_c or "").split(":")[-1]
+    # A frameshift that starts in the 5'UTR and runs into the CDS
+    # (c.-9_14dup) is placed at c.1; its length skips the non-existent c.0.
+    utr = re.match(r"c\.-(\d+)_(\d+)(del|dup|ins|delins)([ACGTN]*|\d*)$", hgvs)
+    if utr and pc.consequence == ConsequenceType.FRAMESHIFT:
+        span = int(utr.group(1)) + int(utr.group(2))
+        op, seq = utr.group(3), utr.group(4) or ""
+        ins = int(seq) if seq.isdigit() else len(seq)
+        net = {"del": -span, "dup": span, "delins": ins - span}.get(op)
+        if net is None or (op == "delins" and not seq):
+            return None, None
+        return ({2: "fs-1", 1: "fs+1"}.get(net % 3), 1)
     if not hgvs.startswith("c.") or re.match(r"c\.[-*]", hgvs) or re.search(r"\d[+-]\d", hgvs):
         return None, None
     m = _C_START_RE.match(hgvs)
@@ -1296,6 +1436,21 @@ def _intron_number(intron: str | None) -> int | None:
         return None
 
 
+def _downstream_p(spec: "_GeneSpec", pc, lo: int, hi: int,
+                  where: str) -> tuple[CriterionStrength, str]:
+    """SCID decision trees: a role-unknown loss of >10% of the protein is
+    PVS1_Strong with >=1 pathogenic variant (VCEP P / LP in eRepo) in codons
+    lo-hi, otherwise PVS1_Moderate."""
+    from acmg_classifier.criteria.vcep_comparators import erepo_plp_in_codons
+    hits = erepo_plp_in_codons(spec.gene, lo, hi, pc.hgvs_c)
+    if hits:
+        shown = ", ".join(hits[:3]) + (f" +{len(hits) - 3}" if len(hits) > 3 else "")
+        return _S.STRONG, (f">=1 pathogenic variant {where} (codons {lo}-{hi}; "
+                           f"VCEP P/LP: {shown})")
+    return _S.MODERATE, (f"no known pathogenic variant {where} (codons {lo}-{hi}; "
+                         "VCEP P/LP in eRepo) -> PVS1_Moderate")
+
+
 def _escape_10pct(codon: int | None, aa_len: int) -> CriterionStrength:
     """NMD-escape strength by the generic 10%-of-protein rule: Strong if the
     truncation removes >10% of the protein, else Moderate. A missing codon is
@@ -1332,6 +1487,14 @@ def evaluate_vcep_pvs1(pc, splice_overrides=None) -> tuple[CriterionStrength, st
         return None
 
     if cq in _TRUNC:
+        if spec.trunc_start_na:
+            _kind, _start = _trunc_kind_and_start(pc)
+            for lo, hi in spec.trunc_start_na:
+                if _start is not None and lo <= _start <= hi:
+                    return _S.NOT_MET, (
+                        f"{spec.gene} VCEP: truncating variant starting at c.{_start} "
+                        f"(c.{lo}-c.{hi}; exon removed by natural in-frame skipping, "
+                        f"rescue expected) -> N/A")
         # VCEP-declared PVS1 exception regions (OTOF exon 46; MYO15A exons 8/26):
         # a truncation landing here is withheld — LoF is not established as
         # pathogenic in these recurrent / high-frequency regions.
@@ -1424,6 +1587,10 @@ def evaluate_vcep_pvs1(pc, splice_overrides=None) -> tuple[CriterionStrength, st
                 # Escape strength by the generic 10%-of-protein rule.
                 strength = _escape_10pct(pc.protein_position, spec.aa_len)
                 note = "NMD escape (10% rule)"
+                if spec.downstream_p_rule and strength == _S.STRONG:
+                    strength, why = _downstream_p(spec, pc, pc.protein_position or 1,
+                                                  spec.aa_len, "downstream")
+                    note += f"; {why}"
             return strength, (
                 f"{spec.gene} VCEP: {cq.value}; {note} -> {_LABEL[strength]}"
             )
@@ -1549,6 +1716,13 @@ def evaluate_vcep_pvs1(pc, splice_overrides=None) -> tuple[CriterionStrength, st
             eff = exon_skip_effect(cq, pc.intron, pc.transcript_id)
             fixed = _S.STRONG if spec.splice_inframe == "strong" else None
             skip = svi_exon_skip_strength(eff, inframe_strength=fixed)
+            if (skip is not None and spec.downstream_p_rule and skip[0] == _S.STRONG
+                    and eff is not None and eff.first_codon):
+                inframe = eff.in_frame and not eff.has_stop
+                hi = eff.last_codon if inframe else spec.aa_len
+                where = "within the skipped exon" if inframe else "downstream"
+                strength, why2 = _downstream_p(spec, pc, eff.first_codon, hi, where)
+                skip = (strength, f"{skip[1]}; {why2}")
             if skip is not None:
                 strength, why = skip
                 extra = (" (VCEP: Strong when >=1 pathogenic variant lies downstream "

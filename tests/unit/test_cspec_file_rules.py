@@ -114,11 +114,13 @@ def test_mybpc3_inframe_exon_moderate_and_frameshift_exon_pvs1():
     assert evaluate_vcep_pvs1(frameshift)[0] == S.VERY_STRONG
 
 
-def test_scid_inframe_skip_strong_with_review_note():
-    # ADA intron-2 acceptor skips the in-frame exon 3.
+def test_scid_inframe_skip_strong_with_pathogenic_variant_in_exon():
+    # ADA intron-2 acceptor skips the in-frame exon 3 (11.3% of the protein);
+    # the ADA tree needs >=1 pathogenic variant within the deleted region
+    # (eRepo LP c.201C>G p.Tyr67Ter lies in exon 3).
     pc = _pc("ADA", CT.SPLICE_ACCEPTOR, tx="NM_000022.4", intron="2/11")
     s, ev = evaluate_vcep_pvs1(pc)
-    assert s == S.STRONG and "downstream" in ev
+    assert s == S.STRONG and "pathogenic variant within the skipped exon" in ev
 
 
 def test_scn2a_inframe_exon_moderate():

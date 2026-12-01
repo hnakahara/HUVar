@@ -948,8 +948,10 @@ _AUDIT_OVERRIDES.setdefault("IL2RG", {}).update(
 #     applied: on GRCh38 the non-cancer companion DB is built for the BRCA1/2
 #     contigs only by default, and a miss there reads as "absent from the non-cancer
 #     subset", which would give PM2 to every APC variant present in gnomAD.
-#   * SERPINC1: common founder variants "excluded from eligibility of the BS1 code".
-for _g, _cols in {'TP53': {'pm5_grantham': 'ge'}, 'CYP1B1': {'pm5_grantham': 'ge'}, 'CDH1': {'pm2_min_depth': '30'}, 'HBB': {'pm2_min_depth': '20', 'bp7_splice_cutoff': '0.3', 'bp7_phylop': '0'}, 'HBA2': {'pm2_min_depth': '20', 'bp7_splice_cutoff': '0.3', 'bp7_phylop': '0'}, 'PTEN': {'bp4_splice_cutoff': '0.2'}, 'PAH': {'revel_bp4_very_strong': '0.003'}, 'SERPINC1': {'bs1_exclude': 'p.Pro73Leu,p.Arg79His,p.Thr147Ala,p.Ala416Ser,p.Leu131Phe,p.Val30Glu'}}.items():
+#   * SERPINC1: common founder variants "excluded from eligibility of the BS1 code";
+#     also excluded from BA1 (a variant barred from BS1 cannot be benign stand-alone;
+#     the VCEP applies neither to c.439A>G / c.89T>A, eRepo 2024-2025).
+for _g, _cols in {'TP53': {'pm5_grantham': 'ge'}, 'CYP1B1': {'pm5_grantham': 'ge'}, 'CDH1': {'pm2_min_depth': '30'}, 'HBB': {'pm2_min_depth': '20', 'bp7_splice_cutoff': '0.3', 'bp7_phylop': '0'}, 'HBA2': {'pm2_min_depth': '20', 'bp7_splice_cutoff': '0.3', 'bp7_phylop': '0'}, 'PTEN': {'bp4_splice_cutoff': '0.2'}, 'PAH': {'revel_bp4_very_strong': '0.003'}, 'SERPINC1': {'bs1_exclude': 'p.Pro73Leu,p.Arg79His,p.Thr147Ala,p.Ala416Ser,p.Leu131Phe,p.Val30Glu', 'ba1_exclude': 'p.Pro73Leu,p.Arg79His,p.Thr147Ala,p.Ala416Ser,p.Leu131Phe,p.Val30Glu'}}.items():
     _AUDIT_OVERRIDES.setdefault(_g, {}).update(_cols)
 # CDH1 (GN007) / F8 (GN071) / F9 (GN080) BA1 / BS1: "99.99% CI" -> filtering AF
 # at 99.99% confidence from the GrpMax AC / AN (af_basis "faf9999").
@@ -978,7 +980,9 @@ for _g in ("CDH1", "F8", "F9"):
 #     missense variants (splice prediction only).
 #   * NF1 (GN109): BP4 / BP7 SpliceAI "upper cutoff of 0.18" ("No delta score
 #     >= 0.18", i.e. < 0.18); BP7 for deep intronic variants "beyond (but not
-#     including) +7 (donor) and -21 (acceptor)".
+#     including) +7 (donor) and -21 (acceptor)"; the BP7 text names no
+#     conservation requirement (the only one of the RPGR/RS1/F9/SERPINC1/NF1
+#     specs that omits it) -> bp7_phylop na.
 for _g, _cols in {
     'CEP290': {'pm2_basis': 'global', 'bp7_phylop': 'na', 'bp7_intronic': 'noncanonical'},
     'GFAP': {'pm5_lp': '', 'bs2_count': '1', 'bs2_hom_only': '1',
@@ -991,7 +995,7 @@ for _g, _cols in {
     'DDC': {'af_basis': 'popmax', 'bs2': 'not_applicable', 'bp4_scope': 'no_missense',
             'bp7_intronic': 'donor:8,acceptor:-22'},
     'NF1': {'bp4_splice_cutoff': '0.179', 'bp7_splice_cutoff': '0.179',
-            'bp7_intronic': 'donor:8,acceptor:-22'},
+            'bp7_intronic': 'donor:8,acceptor:-22', 'bp7_phylop': 'na'},
 }.items():
     _AUDIT_OVERRIDES.setdefault(_g, {}).update(_cols)
 for _g, _cols in _AUDIT_OVERRIDES.items():

@@ -1,5 +1,5 @@
 ##fileformat=VCFv4.2
-##source=eRepo download (/sessions/rcw-016r6yrpmymfqtzfb5mfnoya/erepo_new/erepo-tabbed.tsv); ClinGen Allele Registry genomic HGVS; GRCh38
+##source=eRepo download (inputs/erepo-tabbed_2026-11-30.tsv.gz); ClinGen Allele Registry genomic HGVS; GRCh38
 ##INFO=<ID=NAME,Number=1,Type=String,Description="GENE:HGVSc of the eRepo record">
 #CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO
 chr1	9710459	PIK3CD:c.4C>A	C	A	.	PASS	NAME=PIK3CD:c.4C>A

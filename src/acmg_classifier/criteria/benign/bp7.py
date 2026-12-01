@@ -70,6 +70,25 @@ def _splice_benign(annotation: AnnotationData, cutoff: float = 0.10) -> bool:
     return False
 
 
+# VCEPs whose BP7 text admits UTR / non-coding exonic variants besides synonymous
+# and intronic ones (scored on the same splice + conservation gates):
+#   RASopathy GN004 / LZTR1 GN094 "intronic positions (except canonical splice
+#   sites) or non-coding variants"; Brain Malformations GN018 "non-coding variants
+#   in the UTRs"; MYOC GN019 "intronic/noncoding"; RPGR / RS1 GN106 / GN126
+#   "noncoding variants"; LGMD v2.0 (ANO5, CAPN3, DYSF, SGCA/B/D/G) "synonymous,
+#   UTR, and intronic variants"; RUNX1 (Myeloid Malignancy VCEP applies BP7 to
+#   UTR variants with SpliceAI <= 0.20 in its eRepo classifications). DICER1's
+#   non-coding clause needs a primate / mammal reference-allele check and is not
+#   included.
+BP7_NONCODING_GENES = frozenset({
+    "AKT3", "MTOR", "PIK3CA", "PIK3R2", "MYOC", "RPGR", "RS1",
+    "BRAF", "HRAS", "KRAS", "MAP2K1", "MAP2K2", "MRAS", "NRAS", "PPP1CB", "PTPN11",
+    "RAF1", "RIT1", "RRAS2", "SHOC2", "SOS1", "SOS2", "LZTR1",
+    "ANO5", "CAPN3", "DYSF", "SGCA", "SGCB", "SGCD", "SGCG",
+    "RUNX1",
+})
+_UTR_CONSEQUENCES = (ConsequenceType.FIVE_PRIME_UTR, ConsequenceType.THREE_PRIME_UTR)
+
 # VCEPs that apply BP7 above its Supporting default (ABCA4: BP7 at Moderate for
 # an intronic or synonymous variant "when Splice AI prediction is <0.1").
 _BP7_STRENGTH = {"ABCA4": CriterionStrength.MODERATE}
@@ -178,11 +197,14 @@ class BP7Evaluator(CriterionEvaluator):
         # (e.g. an acceptor cutoff of -4 falls in the -3..-8 SPLICE_REGION band),
         # so both pull in SPLICE_REGION variants; the default Walker mode is
         # deep-intronic only.
-        intronic_types = (
-            (ConsequenceType.INTRON, ConsequenceType.SPLICE_REGION)
-            if mode in ("noncanonical", "parametric")
-            else (ConsequenceType.INTRON,)
-        )
+        # The default Walker range (+7/-21) also reaches SPLICE_REGION: VEP calls
+        # +7/+8 splice_region_variant, so an intronic SPLICE_REGION variant with a
+        # known distance goes through the same distance gate (exonic splice-region
+        # changes carry no intronic distance and stay out).
+        intronic_types = (ConsequenceType.INTRON, ConsequenceType.SPLICE_REGION)
+        if pc.consequence == ConsequenceType.SPLICE_REGION and mode not in (
+                "noncanonical", "parametric") and pc.intron_distance_from_splice is None:
+            intronic_types = (ConsequenceType.INTRON,)
         if pc.consequence in intronic_types:
             if not _intronic_eligible(pc, mode, cutoffs):
                 return CriteriaResult.not_met(
@@ -214,6 +236,27 @@ class BP7Evaluator(CriterionEvaluator):
                     f"{range_desc} (dist={pc.intron_distance_from_splice}) "
                     "and splice score benign + not highly conserved (Walker 2023)"
                 ),
+            )
+
+        # UTR / non-coding exonic branch for the VCEPs listed in
+        # BP7_NONCODING_GENES: same splice-prediction and conservation gates.
+        if pc.consequence in _UTR_CONSEQUENCES and pc.gene_symbol in BP7_NONCODING_GENES:
+            if not _splice_benign(annotation, splice_cutoff):
+                return CriteriaResult.not_met(
+                    ACMGCriterion.BP7,
+                    f"{pc.gene_symbol}: UTR variant but splice impact not ruled out",
+                )
+            blocked = self._conservation_block(variant, pc.gene_symbol)
+            if blocked:
+                return CriteriaResult.not_met(
+                    ACMGCriterion.BP7, f"UTR variant, splice benign, but {blocked}",
+                )
+            sp = annotation.splice
+            return CriteriaResult.met(
+                ACMGCriterion.BP7,
+                strength=_BP7_STRENGTH.get(pc.gene_symbol, CriterionStrength.SUPPORTING),
+                evidence=(f"{pc.gene_symbol} VCEP: UTR (non-coding) variant + {sp.tool} "
+                          f"score benign (<= {splice_cutoff:g}) + not highly conserved"),
             )
 
         return CriteriaResult.not_met(

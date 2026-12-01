@@ -119,6 +119,9 @@ class GnomADData(BaseModel):
     ac_grpmax: Optional[int] = None
     an_grpmax: Optional[int] = None
     filter_pass: bool = True
+    # gnomAD v4.1 joint FILTER flag of a record that passed QC in one dataset
+    # only ("EXOMES_FILTERED" / "GENOMES_FILTERED"); None for a clean PASS.
+    filter_flag: Optional[str] = None
 
     # Gene-level constraint (from gnomAD constraint table)
     pli: Optional[float] = None

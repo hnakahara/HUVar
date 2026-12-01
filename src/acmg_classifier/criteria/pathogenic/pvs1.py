@@ -30,6 +30,14 @@ _LOF_CONSEQUENCES = {
 # SpliceAI score must be greater than or equal to 0.2".
 _SPLICE_PVS1_MIN_PREDICTION: dict[str, float] = {"DNAH5": 0.20}
 
+# VCEP trees that name two biologically relevant transcripts: SCN8A (Epilepsy
+# Sodium Channel VCEP tree notes: NM_001330260.2 adult isoform, MANE Select, and
+# NM_014191.4 neonatal isoform, MANE Plus Clinical, differing by the alternative
+# coding exon 5A / 5N). A null consequence on the MANE Plus Clinical transcript
+# (e.g. a canonical splice site of exon 5N, intronic on MANE Select) is scored
+# by the gene tree when the MANE Select consequence is not a null one.
+_PVS1_PLUS_CLINICAL_RELEVANT = frozenset({"SCN8A"})
+
 
 def _splice_prediction_block(pc, annotation) -> str | None:
     """Reason to withhold a VCEP canonical-splice PVS1 without a predicted
@@ -115,6 +123,16 @@ class PVS1Evaluator(CriterionEvaluator):
         # rule_consequence; the generic SVI tree below runs on the evaluated
         # transcript (its own exon structure / NMD prediction).
         rc = annotation.rule_consequence or pc
+        alt_note = ""
+        if (rc.gene_symbol in _PVS1_PLUS_CLINICAL_RELEVANT
+                and rc.consequence not in _LOF_CONSEQUENCES):
+            for alt in annotation.mane_plus_clinical_consequences:
+                if alt.consequence in _LOF_CONSEQUENCES:
+                    rc = alt
+                    alt_note = (f" [on MANE Plus Clinical {alt.transcript_id} "
+                                f"({alt.hgvs_c.split(':')[-1] if alt.hgvs_c else ''}): "
+                                "both isoforms biologically relevant per the VCEP tree]")
+                    break
         if pc.gene_symbol == "APC":
             from acmg_classifier.pvs1.apc import evaluate_apc_pvs1
             apc = evaluate_apc_pvs1(rc)
@@ -151,7 +169,7 @@ class PVS1Evaluator(CriterionEvaluator):
             blocked = _splice_prediction_block(rc, annotation)
             if blocked:
                 return CriteriaResult.not_met(ACMGCriterion.PVS1, blocked)
-            return CriteriaResult.met(ACMGCriterion.PVS1, strength, evidence)
+            return CriteriaResult.met(ACMGCriterion.PVS1, strength, evidence + alt_note)
 
         if pc.consequence not in _LOF_CONSEQUENCES:
             return CriteriaResult.not_met(ACMGCriterion.PVS1, "Not a LoF consequence")
