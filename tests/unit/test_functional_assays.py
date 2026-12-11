@@ -82,6 +82,18 @@ def test_vcep_assay_list_gene_not_used():
     assert FunctionalAssays(_cfg()).call(_v(), _ann("GCK", "NM_000162.5", "NP_000153.1:p.Phe269Gln")) is None
 
 
+def test_kcnq4_hearing_loss_vcep_caps_at_supporting():
+    # GN005: assays outside the predefined list may give PS3/BS3_Supporting.
+    # Zheng 2022 currents, IGVF primary calibration: Trp276Ser OddsPath 2.48 (PS3_Supporting);
+    # Gly277Ala OddsPath 0.0435 (BS3_Strong by Brnich) capped at Supporting.
+    fa = FunctionalAssays(_cfg())
+    ps3 = fa.call(_v("chr1"), _ann("KCNQ4", "NM_004700.4", "NP_004691.2:p.Trp276Ser"))
+    assert ps3.criterion == ACMGCriterion.PS3 and ps3.strength == S.SUPPORTING
+    bs3 = fa.call(_v("chr1"), _ann("KCNQ4", "NM_004700.4", "NP_004691.2:p.Gly277Ala"))
+    assert bs3.criterion == ACMGCriterion.BS3 and bs3.strength == S.SUPPORTING
+    assert "GN005" in bs3.evidence
+
+
 def test_null_consequence_skipped_and_no_data_is_none():
     fa = FunctionalAssays(_cfg())
     assert fa.call(_v(), _ann("MSH2", "NM_000251.3", "NP_000242.1:p.Thr564Ter", csq=CT.STOP_GAINED)) is None

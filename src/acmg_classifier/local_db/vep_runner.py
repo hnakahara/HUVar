@@ -96,7 +96,7 @@ def _parse_intron_distance(hgvs_c: str | None) -> int | None:
 
 # HGVS intronic indel: c.<anchor><+|-><offset>[_<anchor><+|-><offset>]<op>
 _INTRONIC_INDEL_RE = re.compile(
-    r"^c\.[-*]?\d+([+-])(\d+)(?:_[-*]?\d+([+-])(\d+))?(del|dup|ins|delins)")
+    r"^c\.([-*]?\d+)([+-])(\d+)(?:_([-*]?\d+)([+-])(\d+))?(del|dup|ins|delins)")
 _SPLICE_RECHECK = frozenset({
     ConsequenceType.SPLICE_DONOR, ConsequenceType.SPLICE_ACCEPTOR,
     ConsequenceType.FRAMESHIFT, ConsequenceType.INFRAME_DELETION,
@@ -124,16 +124,18 @@ def hgvs_splice_correction(consequence: ConsequenceType,
     m = _INTRONIC_INDEL_RE.match(hgvs_c.split(":")[-1])
     if not m:
         return consequence
-    s1, o1 = m.group(1), int(m.group(2))
-    s2, o2 = (m.group(3), int(m.group(4))) if m.group(3) else (s1, o1)
-    if s1 != s2:
+    a1, s1, o1 = m.group(1), m.group(2), int(m.group(3))
+    a2, s2, o2 = (m.group(4), m.group(5), int(m.group(6))) if m.group(5) else (a1, s1, o1)
+    # Both ends must sit in the same intron on the same side of the same exon
+    # boundary; c.377+53_1059+87del spans exons (a multi-exon deletion).
+    if s1 != s2 or a1 != a2:
         return consequence
-    op = m.group(5)
+    op = m.group(7)
     lo = min(o1, o2)
     spared = lo >= 3
     if not spared and s1 == "+" and o1 == o2 == 2 and op == "dup":
         spared = True                       # c.N+2dup: GT -> GTT
-    if not spared and s1 == "+" and op == "ins" and m.group(3) and lo == 2:
+    if not spared and s1 == "+" and op == "ins" and m.group(5) and lo == 2:
         spared = True                       # c.N+2_N+3insX
     if not spared:
         return consequence

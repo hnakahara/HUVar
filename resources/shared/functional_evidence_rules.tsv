@@ -26,4 +26,5 @@ MSH2	oddspath	Strong	Strong	GN137 v2.0.0	InSiGHT: calibrated functional assays b
 MSH6	oddspath	Strong	Strong	GN138 v2.0.0	InSiGHT: calibrated functional assays by OddsPath
 PMS2	oddspath	Strong	Strong	GN139 v2.0.0	InSiGHT: calibrated functional assays by OddsPath
 GCK	not_applicable	none	none	GN086 v3.1.0	PS3/BS3 decision tree requires purified-enzyme kinetics (RAI / RSI, GKRP/GKA interaction)
-KCNQ4	not_applicable	none	none	GN005 v2.0.0	Hearing Loss VCEP: predefined list of validated assays
+KCNQ4	oddspath	Supporting	Supporting	GN005 v2.0.0	Hearing Loss VCEP: assays outside the predefined list (GJB2 / SLC26A4 / COCH) may give PS3_Supporting / BS3_Supporting when validated with known pathogenic and benign variants, related to the phenotype and close to physiological conditions; MaveDB clinical calibrations (Zheng 2022 KCNQ4 currents, IGVF calibration on ClinVar controls) capped at Supporting
+SGCB	vcep_table	Moderate	none	GN184 v2.0.0	Li et al. 2023 sarcoglycan complex cell surface localization (MaveDB urn:mavedb:00000659-a-1), functional score < -0.5 PS3_Moderate (named in the specification; supplementary file "PS3 assays_SGCB"); BS3 not applicable

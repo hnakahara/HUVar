@@ -179,8 +179,10 @@ def write_vcf(regions: list[tuple], fasta_path: Path, out: Path) -> dict:
             if cur is None or rank[k] < rank[cur[2]]:
                 pos_info[(c, p)] = (g, t, k)
     counts: dict = defaultdict(int)
-    chrom_order = sorted({c for c, _ in pos_info},
-                         key=lambda c: (len(c.replace("chr", "")), c.replace("chr", "")))
+    def _chrom_key(c: str):   # chr1..chr22, chrX, chrY, chrM
+        n = c[3:] if c.startswith("chr") else c
+        return (0, int(n), "") if n.isdigit() else (1, {"X": 0, "Y": 1, "M": 2, "MT": 2}.get(n, 9), n)
+    chrom_order = sorted({c for c, _ in pos_info}, key=_chrom_key)
     with out.open("w", encoding="utf-8") as fh:
         fh.write("##fileformat=VCFv4.2\n")
         fh.write(f"##source=HUVar make_saturation_vcf.py; reference={fasta_path.name}\n")

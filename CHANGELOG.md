@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **SGCB PS3 from Li et al. 2023 (LGMD VCEP GN184 v2.0).** The specification names the
+  sarcoglycan complex cell surface localization assay of Li et al. 2023 (PMID 37317968;
+  supplementary file "PS3 assays_SGCB"): functional score < -0.5 gives PS3_Moderate, and
+  BS3 is not applicable. The scores of that study's MaveDB score set
+  (urn:mavedb:00000659-a-1) are coded with this threshold into
+  `vcep_functional_codes.tsv` (5,904 missense variants: 1,543 PS3_Moderate, 4,361 normal;
+  synonymous controls and p.Met1 changes excluded), and SGCB uses `vcep_table` (PS3 max
+  Moderate, no BS3) instead of the default `not_applicable`. The RUO ExCALIBR calibration of
+  the score set (which has BS3 ranges) is not consulted. `build_vcep_functional_codes.py`
+  takes `--sgcb <mavedb_functional.tsv.gz>` and `--keep-other-genes` (rebuild one gene
+  without the other genes' source files).
+
 - **eRepo benchmark inputs rebuilt from the 30 November 2026 eRepo download**
   (`benchmark/prepare/build_erepo_inputs.py`): `inputs/erepo_hg38_nov_2026.vcf` /
   `erepo_hg19_nov_2026.vcf` (13,571 / 13,570 records, from the ClinGen Allele Registry
@@ -97,6 +109,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   already-annotated variants.
 
 ### Changed
+
+- **KCNQ4 functional assays: `oddspath` capped at Supporting (was `not_applicable`).** The
+  Hearing Loss VCEP specification (GN005 v2.0) allows PS3_Supporting / BS3_Supporting for
+  assays outside its predefined list (GJB2 / SLC26A4 / COCH) when the assay is validated
+  with known pathogenic and benign variants, relates to the phenotype and approximates
+  physiological conditions. The MaveDB clinical (IGVF) calibrations of the Zheng 2022 KCNQ4
+  current measurements are therefore used, with PS3 and BS3 capped at Supporting (BS3 still
+  withheld without a splice score < 0.2).
 
 - **Fixes from the eRepo discordance review** (revel_manual, GRCh38, 2026-11-30 snapshot;
   items A-03 / A-05 / A-07 / A-08 / A-09 / A-11 / A-12 of the review workbook):

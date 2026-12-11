@@ -1,8 +1,8 @@
 """PS3/BS3 from the variant-level functional tables the VCEPs attach to their CSpec
 specifications (resources/shared/vcep_functional_codes.tsv): TP53 Table S3, OTC
 yeast complementation (Lo 2023, VCEP thresholds), GALT activity table, PAH
-(current eRepo VCEP classifications, else the pilot assignments) and IDUA
-Appendix 3."""
+(current eRepo VCEP classifications, else the pilot assignments), IDUA
+Appendix 3 and SGCB (Li 2023 cell surface localization, GN184 threshold)."""
 from pathlib import Path
 
 import pytest
@@ -181,3 +181,31 @@ def test_null_variants_and_other_transcripts_are_skipped():
                       csq=CT.STOP_GAINED)) is None
     assert FunctionalAssays(_cfg()).vcep_call(
         _V, _ann("OTC", "NM_999999.1", "NP_1:p.Arg141Gln")) is None
+
+
+# --- SGCB: Li et al. 2023 (GN184, functional score < -0.5 -> PS3_Moderate) ----------
+
+@pytest.mark.parametrize("p, expected", [
+    ("Arg91Cys", (C.PS3, S.MODERATE)),     # -0.72, LGMD2E pathogenic
+    ("Thr151Arg", (C.PS3, S.MODERATE)),    # -1.06
+    ("Gly149Ser", (None, None)),           # -0.12: normal, assessed (BS3 not applicable)
+    ("Gln11Ile", (None, None)),            # -0.50: on the threshold counts as normal
+])
+def test_sgcb_li2023_threshold(p, expected):
+    fa = _call(_ann("SGCB", "NM_000232.5", f"NP_000223.1:p.{p}"))
+    assert (fa.criterion, fa.strength) == expected
+    assert fa.evidence.startswith(SRC_VCEP_TABLE) and "Li et al. 2023" in fa.evidence
+
+
+def test_sgcb_no_bs3_and_no_excalibr_even_with_research_use():
+    # Normal scores never give BS3, and the RUO ExCALIBR calibration (which has BS3
+    # ranges) is not consulted for a vcep_table gene.
+    fa = FunctionalAssays(_cfg(mavedb_research_use=True)).call(
+        _V, _ann("SGCB", "NM_000232.5", "NP_000223.1:p.Gly149Ser"))
+    assert fa.criterion is None and "BS3 not applicable" in fa.evidence
+
+
+def test_sgcb_synonymous_and_start_codon_not_listed():
+    # Synonymous variants are the study's negative controls (p.Ile86= scores -0.6).
+    assert _call(_ann("SGCB", "NM_000232.5", "NP_000223.1:p.Ile86=", csq=CT.SYNONYMOUS)) is None
+    assert _call(_ann("SGCB", "NM_000232.5", "NP_000223.1:p.Met1Arg")) is None

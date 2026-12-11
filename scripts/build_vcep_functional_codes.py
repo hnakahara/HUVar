@@ -37,6 +37,16 @@ Sources (download the files from each specification's document page):
   p.Arg628Pro); BS3_Supporting above 10% (Yu: "~10%", the range that holds the
   four pseudodeficiency variants). A variant studied in several papers is coded
   only when all of them agree; values between the thresholds give no code.
+* SGCB (GN184 v2.0.0) — the specification names Li et al. 2023 (PMID 37317968,
+  JCI 133:e168156; supplementary file "PS3 assays_SGCB"): sarcoglycan complex cell
+  surface localization, functional score < -0.5 -> PS3_Moderate, >= -0.5 normal
+  (BS3 not applicable). The scores come from the MaveDB score set of that study
+  (urn:mavedb:00000659-a-1) in ``resources/shared/mavedb_functional.tsv.gz``
+  (``--sgcb``); missense variants only (synonymous variants are the study's
+  negative controls; p.Met1 changes are start-loss, PVS1 territory).
+
+``--keep-other-genes`` keeps the rows already in ``--out`` for genes that are not
+rebuilt in this run (e.g. add SGCB without the TP53 / OTC / ... source files).
 
 Usage:
     python scripts/build_vcep_functional_codes.py \\
@@ -45,7 +55,12 @@ Usage:
         --pah PS3_Functional-assay_PAH.xlsx \\
         --erepo resources/GRCh38/erepo_classifications_hg38.tsv \\
         --idua Appendix-3-functional-assays_IDUA.xlsx \\
+        --sgcb resources/shared/mavedb_functional.tsv.gz \\
         --out resources/shared/vcep_functional_codes.tsv
+
+    # only SGCB, keeping the other genes' rows
+    python scripts/build_vcep_functional_codes.py --keep-other-genes \\
+        --sgcb resources/shared/mavedb_functional.tsv.gz
 """
 from __future__ import annotations
 
@@ -297,6 +312,53 @@ def idua(path: Path) -> list[dict]:
     return out
 
 
+SGCB_URN = "urn:mavedb:00000659-a-1"      # Li et al. 2023, "SGCB All AA"
+SGCB_THRESHOLD = -0.5                    # GN184: functional score < -0.5 -> PS3_Moderate
+
+
+def sgcb(mavedb: Path) -> list[dict]:
+    """Li 2023 functional scores (MaveDB) coded with the GN184 threshold."""
+    import csv
+    import gzip
+    opener = gzip.open if mavedb.suffix == ".gz" else open
+    scores: dict[str, float] = {}
+    with opener(mavedb, "rt", encoding="utf-8") as fh:
+        for r in csv.DictReader((ln for ln in fh if not ln.startswith("#")), delimiter="\t"):
+            if r["gene"] != "SGCB" or r["urn"] != SGCB_URN or r["level"] != "protein":
+                continue
+            acc, _, p = r["key"].partition(":")
+            if acc.split(".")[0] != "NP_000223":     # MANE Select NM_000232.5 / NP_000223.1
+                raise SystemExit(f"SGCB: unexpected protein accession {r['key']}")
+            scores[p] = float(r["score"])           # one score per variant (rows repeat per calibration)
+    if not scores:
+        raise SystemExit(f"SGCB: no rows of {SGCB_URN} in {mavedb}")
+    out = []
+    for p, score in sorted(scores.items(), key=lambda kv: (int(re.sub(r"\D", "", kv[0]) or 0), kv[0])):
+        m = re.fullmatch(r"p\.([A-Z][a-z]{2}\d+[A-Z][a-z]{2})", p)
+        if not m or p.endswith("Ter") or p.startswith("p.Met1"):
+            continue                                # synonymous (negative controls) / nonsense /
+                                                    # start codon (PVS1; a cDNA construct does not model it)
+        if score < SGCB_THRESHOLD:
+            code, strength, note = "PS3", "moderate", "cell surface localization score < -0.5 (abnormal)"
+        else:
+            code, strength, note = "none", "", "cell surface localization score >= -0.5 (normal; BS3 not applicable)"
+        out.append(dict(gene="SGCB", transcript="NM_000232", aa_change=m.group(1), seq_change="",
+                        hgvs_c="", code=code, strength=strength, value=f"{score:g}",
+                        source="Li et al. 2023 sarcoglycan membrane localization (PMID 37317968; "
+                               "MaveDB urn:mavedb:00000659-a-1)",
+                        note=note))
+    return out
+
+
+def _existing_rows(path: Path) -> list[dict]:
+    import csv
+    if not path.exists():
+        return []
+    with path.open(encoding="utf-8") as fh:
+        return [dict(r) for r in csv.DictReader((ln for ln in fh if not ln.startswith("#")),
+                                                 delimiter="\t")]
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--tp53", type=Path)
@@ -305,6 +367,10 @@ def main() -> None:
     ap.add_argument("--pah", type=Path)
     ap.add_argument("--erepo", type=Path, help="eRepo classifications TSV (PAH current codes)")
     ap.add_argument("--idua", type=Path)
+    ap.add_argument("--sgcb", type=Path,
+                    help="MaveDB functional table (resources/shared/mavedb_functional.tsv.gz)")
+    ap.add_argument("--keep-other-genes", action="store_true",
+                    help="keep the rows of --out for genes not rebuilt in this run")
     ap.add_argument("--out", type=Path, default=Path("resources/shared/vcep_functional_codes.tsv"))
     a = ap.parse_args()
     rows: list[dict] = []
@@ -313,6 +379,11 @@ def main() -> None:
             rows += fn(path)
     if a.pah:
         rows += pah(a.pah, a.erepo)
+    if a.sgcb:
+        rows += sgcb(a.sgcb)
+    if a.keep_other_genes:
+        rebuilt = {r["gene"] for r in rows}
+        rows = [r for r in _existing_rows(a.out) if r["gene"] not in rebuilt] + rows
     with a.out.open("w", encoding="utf-8", newline="\n") as fh:
         fh.write("# Variant-level PS3/BS3 codes from functional-evidence files attached to ClinGen "
                  "VCEP specifications (CSpec). Built by scripts/build_vcep_functional_codes.py.\n")

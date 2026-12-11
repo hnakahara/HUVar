@@ -229,3 +229,11 @@ def test_scn8a_plus_clinical_canonical_site():   # A-32
     r = PVS1Evaluator(cfg).evaluate(_v(), ann)
     assert r.triggered and r.strength == S.VERY_STRONG
     assert "MANE Plus Clinical NM_014191.4" in r.evidence
+
+
+def test_splice_correction_keeps_multi_exon_deletion():
+    # GALT c.377+53_1059+87del removes exons 5-10: both ends are intronic with
+    # offsets >= 3, but at different exon boundaries -> VEP's call is kept.
+    from acmg_classifier.local_db.vep_runner import hgvs_splice_correction
+    assert hgvs_splice_correction(CT.SPLICE_DONOR, "c.377+53_1059+87del") == CT.SPLICE_DONOR
+    assert hgvs_splice_correction(CT.SPLICE_DONOR, "c.1678+3_1678+6del") == CT.SPLICE_REGION

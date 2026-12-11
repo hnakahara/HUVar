@@ -2,14 +2,16 @@
 
 Sources, chosen per gene by ``resources/shared/functional_evidence_rules.tsv``:
 
-* ``vcep_table`` (TP53, OTC, GALT, PAH, IDUA): variant-level codes from the functional
+* ``vcep_table`` (TP53, OTC, GALT, PAH, IDUA, SGCB): variant-level codes from the functional
   evidence files the VCEPs attach to their CSpec specifications
   (``resources/shared/vcep_functional_codes.tsv``, built by
   ``scripts/build_vcep_functional_codes.py``): the TP53 VCEP pre-assigned code for
   every missense variant, the OTC yeast complementation scores (Lo 2023) coded
   with the VCEP thresholds, the GALT residual-activity table, PAH (the current
-  eRepo VCEP classification, else the pilot assignment) and the IDUA Appendix 3
-  activities coded with the study thresholds. ``vcep_table+oddspath`` falls back to MaveDB for variants absent
+  eRepo VCEP classification, else the pilot assignment), the IDUA Appendix 3
+  activities coded with the study thresholds and the SGCB cell surface localization
+  scores of Li et al. 2023 (MaveDB score set named in GN184; < -0.5 PS3_Moderate, no
+  BS3). ``vcep_table+oddspath`` falls back to MaveDB for variants absent
   from the table (TP53).
 
 * ``enigma_table9`` (BRCA1/BRCA2): the ClinGen ENIGMA VCEP Specifications Table 9,
