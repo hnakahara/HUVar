@@ -1,10 +1,11 @@
 """Shared helpers for criteria that come from curated sources rather than from
 automated evaluation (Genome Medicine revision).
 
-Priority for PS3 / PS4 / PP1: (1) curator-supplied supplement (user curation or
-the precompiled eRepo supplement), (2) the criterion as applied by a ClinGen
-expert panel to the same variant in ClinVar (>=3 stars), (3) automated evidence
-where still allowed (PS3 text mining, capped at Supporting). The evidence text
+Priority for PS4 / PP1: (1) curator-supplied supplement (user curation or the
+precompiled eRepo supplement), (2) the criterion as applied by a ClinGen expert
+panel to the same variant in ClinVar (>=3 stars). PS3 takes (1) only; the expert
+panel's PS3 is not imported, and PS3 otherwise comes from functional-assay data
+or ClinVar text mining (capped at Supporting). The evidence text
 is prefixed with the source label so users can see where each call came from.
 """
 from __future__ import annotations

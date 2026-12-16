@@ -96,7 +96,9 @@ class TestUncappedGene:
         r = PS3Evaluator(_cfg(tmp_path)).evaluate(_var(), _ann("GAA"))
         assert not r.triggered
 
-    def test_expert_panel_import(self, tmp_path, monkeypatch):
+    def test_expert_panel_ps3_not_imported(self, tmp_path, monkeypatch):
+        # The ClinGen expert panel's own PS3 for the variant is not used, even with
+        # curated evidence on: PS3 needs the supplement or functional-assay data.
         _patch_pmids(monkeypatch, [])
         monkeypatch.setattr(clinvar_sqlite, "query_expert_panel_criteria",
                             lambda *a, **k: {"PS3": "Moderate"})
@@ -104,10 +106,7 @@ class TestUncappedGene:
         cfg.exclude_self_expert_panel = False
         cfg.curated_evidence = True
         r = PS3Evaluator(cfg).evaluate(_var(), _ann("GAA"))
-        assert r.triggered and r.strength == CriterionStrength.MODERATE
-        assert "[ClinVar expert panel]" in r.evidence
-        cfg.exclude_self_expert_panel = True
-        assert not PS3Evaluator(cfg).evaluate(_var(), _ann("GAA")).triggered
+        assert not r.triggered and "[ClinVar expert panel]" not in (r.evidence or "")
 
     def test_normal_gene_single_supporting(self, tmp_path, monkeypatch):
         _patch_count(monkeypatch, 1)

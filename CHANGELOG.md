@@ -110,6 +110,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **PS3 no longer imports the ClinGen expert panel's own PS3** for the variant from
+  ClinVar (>=3-star record), also when curated evidence is in use. PS3 now comes from
+  the manual supplement (user curation / eRepo supplement), the VCEP functional
+  tables, the TP53 flowchart, ENIGMA Table 9 / MaveDB, or ClinVar text mining
+  (Supporting). PS4 / PP1 / BS2 keep the expert-panel import. Matches the method
+  described in the manuscript.
+- **PS3 text mining reads the study, not the code.** ACMG/AMP codes ("PS3",
+  "PS3_Moderate", ...) are removed from the SCV texts before the functional-study
+  patterns are applied (`\bPS3\b` is no longer a positive trigger). The narrative of
+  expert-panel / practice-guideline SCVs is now mined as well, sentence by sentence
+  (a VCEP summary's in-silico or segregation statements no longer cancel a functional
+  study described in another sentence); its PMIDs are stored with an `ep:` prefix
+  and dropped by `--exclude-self-expert-panel`. Still capped at Supporting and
+  counted by distinct PMIDs. Requires rebuilding the ClinVar SQLite
+  (`setup_data.py --only clinvar-sqlite`).
+
 - **KCNQ4 functional assays: `oddspath` capped at Supporting (was `not_applicable`).** The
   Hearing Loss VCEP specification (GN005 v2.0) allows PS3_Supporting / BS3_Supporting for
   assays outside its predefined list (GJB2 / SLC26A4 / COCH) when the assay is validated

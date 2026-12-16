@@ -722,12 +722,27 @@ def query_functional_evidence(db_path: Path, chrom: str, pos: int, ref: str, alt
     return _sum_column(db_path, "functional_evidence", chrom, pos, ref, alt)
 
 
-def query_functional_pmids(db_path: Path, chrom: str, pos: int, ref: str, alt: str) -> Optional[set[str]]:
-    """Distinct PMIDs cited by non-expert-panel SCVs describing a damaging
-    functional study (PS3 text mining). ``None`` for an old ClinVar build without
-    the ``functional_pmids`` column (caller falls back to the SCV count)."""
+def query_functional_pmids(db_path: Path, chrom: str, pos: int, ref: str, alt: str,
+                           include_expert_panel: bool = True) -> Optional[set[str]]:
+    """Distinct PMIDs cited by SCVs describing a damaging functional study (PS3
+    text mining; ACMG codes are removed from the texts at build time). PMIDs from
+    expert-panel / practice-guideline narratives are stored with the ``ep:`` prefix:
+    returned as plain PMIDs, or dropped when ``include_expert_panel`` is False.
+    ``None`` for an old ClinVar build without the ``functional_pmids`` column
+    (caller falls back to the SCV count)."""
+    d = query_functional_pmids_by_source(db_path, chrom, pos, ref, alt)
+    if d is None:
+        return None
+    other, ep = d
+    return other | ep if include_expert_panel else other
+
+
+def query_functional_pmids_by_source(db_path: Path, chrom: str, pos: int, ref: str,
+                                     alt: str) -> Optional[tuple[set[str], set[str]]]:
+    """(PMIDs from other SCVs, PMIDs from expert-panel SCV narratives); see
+    query_functional_pmids."""
     if not _db_exists(db_path):
-        return set()
+        return set(), set()
     c1, c2 = chrom_candidates(chrom)
     try:
         con = _get_conn(db_path)
@@ -742,16 +757,22 @@ def query_functional_pmids(db_path: Path, chrom: str, pos: int, ref: str, alt: s
         return None
     except Exception as exc:
         log.error("clinvar_sqlite_error", op="functional_pmids", error=str(exc))
-        return set()
-    out: set[str] = set()
+        return set(), set()
+    other: set[str] = set()
+    ep: set[str] = set()
     for (v,) in rows:
-        out |= {x for x in (v or "").split(",") if x}
-    return out
+        for x in (v or "").split(","):
+            if x.startswith("ep:"):
+                ep.add(x[3:])
+            elif x:
+                other.add(x)
+    return other, ep
 
 
 def query_expert_panel_criteria(db_path: Path, chrom: str, pos: int, ref: str, alt: str) -> dict[str, str]:
     """Criteria (PS3/PS4/PP1) applied by a ClinGen expert panel to this variant in
-    ClinVar (review status >= 3 stars), as ``{code: strength}``. Empty for an old
+    ClinVar (review status >= 3 stars), as ``{code: strength}``. PS3 is stored but
+    not used by the PS3 evaluator (only PS4 / PP1 are imported). Empty for an old
     build without the ``ep_criteria`` column."""
     if not _db_exists(db_path):
         return {}

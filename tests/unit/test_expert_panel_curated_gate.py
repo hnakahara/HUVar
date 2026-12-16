@@ -1,6 +1,7 @@
-"""Expert-panel (>=3-star) ClinVar criteria (PS3/PS4/PP1/BS2) are curated
+"""Expert-panel (>=3-star) ClinVar criteria (PS4/PP1/BS2) are curated
 evidence: they are imported only when curated evidence is in use for the run
-(``cfg.curated_evidence``, set by the pipeline when a supplement is supplied)."""
+(``cfg.curated_evidence``, set by the pipeline when a supplement is supplied).
+The expert panel's own PS3 is never imported."""
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -48,7 +49,7 @@ def test_pp1_ps4_expert_panel_only_with_curated_evidence(tmp_path, monkeypatch, 
     assert r.triggered and "[ClinVar expert panel]" in r.evidence
 
 
-def test_ps3_expert_panel_only_with_curated_evidence(tmp_path, monkeypatch):
+def test_ps3_expert_panel_never_imported(tmp_path, monkeypatch):
     monkeypatch.setattr(clinvar_sqlite, "query_expert_panel_criteria",
                         lambda *a, **k: {"PS3": "Moderate"})
     monkeypatch.setattr(clinvar_sqlite, "query_functional_pmids", lambda *a, **k: [], raising=False)
@@ -59,8 +60,7 @@ def test_ps3_expert_panel_only_with_curated_evidence(tmp_path, monkeypatch):
     r = PS3Evaluator(_cfg(tmp_path, False)).evaluate(V, ann)
     assert "[ClinVar expert panel]" not in (r.evidence or "")
     r = PS3Evaluator(_cfg(tmp_path, True)).evaluate(V, ann)
-    assert r.triggered and r.strength == CriterionStrength.MODERATE
-    assert "[ClinVar expert panel]" in r.evidence
+    assert not r.triggered and "[ClinVar expert panel]" not in (r.evidence or "")
 
 
 def test_bs2_expert_panel_only_with_curated_evidence(tmp_path):

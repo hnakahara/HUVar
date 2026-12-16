@@ -67,9 +67,45 @@ CREATE INDEX IF NOT EXISTS idx_gene_aa ON variants (gene_symbol, amino_acid_chan
 _FUNCTIONAL_POS = re.compile(
     r"functional stud|enzymatic activit|enzyme activit|experimental stud|"
     r"\bassays?\b|in vitro|reduced .{0,30}activit|decreased .{0,30}activit|undetectable|"
-    r"abolish|affects? .{0,20}function|\bPS3\b",
+    r"abolish|affects? .{0,20}function",
     re.IGNORECASE,
 )
+# ACMG/AMP criterion codes ("PS3", "PS3_Moderate", "BS3_Supporting", ...). They are
+# removed from SCV texts before the functional-study mining: PS3 is read from the
+# description of the study (literature-based), never from a cited code.
+_ACMG_CODE_RE = re.compile(
+    r"\b(?:PVS|PS|PM|PP|BA|BS|BP)\d(?:_(?:Very_?Strong|Strong|Moderate|Supporting|"
+    r"Stand_?alone|Standalone|Very|RNA|N/?A)\b)*(?:\s*\((?:RNA|N/?A)\))?",
+    re.IGNORECASE,
+)
+# PMIDs mined from expert-panel / practice-guideline SCV narratives are stored in
+# functional_pmids with this prefix, so a benchmark run that must not read the
+# reference curation (exclude_self_expert_panel) can drop them.
+EP_PMID_PREFIX = "ep:"
+
+
+def strip_acmg_codes(text: str) -> str:
+    """*text* without ACMG/AMP criterion codes (see _ACMG_CODE_RE)."""
+    return _ACMG_CODE_RE.sub(" ", text or "")
+
+
+_SENTENCE_SPLIT = re.compile(r"(?<=[.;])\s+(?=[A-Z(\[])")
+
+
+def functional_hit(text: str, by_sentence: bool = False) -> bool:
+    """Whether *text* (ACMG codes already removed) describes a damaging functional
+    study: a positive indicator, no negation, and a PMID for a quantitative claim.
+
+    ``by_sentence`` (expert-panel narratives) applies the rule per sentence. A VCEP
+    narrative summarises every criterion, so a whole-text negation (e.g. the in
+    silico predictors cited for PP3 / BP4, or "segregation was not observed")
+    would otherwise cancel a functional study described in another sentence."""
+    parts = _SENTENCE_SPLIT.split(text) if by_sentence else [text]
+    for t in parts:
+        if _FUNCTIONAL_POS.search(t) and not _FUNCTIONAL_NEG.search(t):
+            if not (_QUANT_FUNCTIONAL.search(t) and not _PMID_RE.search(t)):
+                return True
+    return False
 # Phrases that negate a damaging functional result — skip the SCV if present.
 # Robust to adverbs between the negator and verb ("does not substantially affect")
 # and to both word orders ("normal protein function" / "protein function was normal").
@@ -761,16 +797,19 @@ def _parse_clinvarset(elem: ET.Element, assembly: str):
                 if desc.text:
                     texts.append(desc.text)
             combined = " ".join(texts)
-            # Expert-panel SCVs are imported separately as curated evidence
-            # (ep_criteria below); they are excluded from free-text mining so the
-            # same assertion is never counted twice.
-            if combined and not _scv_is_expert_panel(scv):
-                if _FUNCTIONAL_POS.search(combined) and not _FUNCTIONAL_NEG.search(combined):
-                    # A quantitative functional claim must cite a PMID to count.
-                    if not (_QUANT_FUNCTIONAL.search(combined)
-                            and not _PMID_RE.search(combined)):
-                        functional += 1
-                        functional_pmids |= _scv_pmids(scv, combined)
+            is_ep = _scv_is_expert_panel(scv)
+            # PS3 functional mining reads the description of the study, with the
+            # ACMG codes removed (a cited "PS3" is never evidence by itself). Expert-
+            # panel narratives are mined too: their PMIDs carry EP_PMID_PREFIX.
+            func_text = strip_acmg_codes(combined)
+            # A quantitative functional claim must cite a PMID to count.
+            if func_text.strip() and functional_hit(func_text, by_sentence=is_ep):
+                functional += 1
+                ids = _scv_pmids(scv, func_text)
+                functional_pmids |= ({EP_PMID_PREFIX + i for i in ids} if is_ep else ids)
+            # Segregation (PP1, information only) keeps the non-expert-panel SCVs;
+            # the expert panel's PP1 is imported as curated evidence (ep_criteria).
+            if combined and not is_ep:
                 if _SEGREGATION_POS.search(combined) and not _SEGREGATION_NEG.search(combined):
                     segregation += 1
 

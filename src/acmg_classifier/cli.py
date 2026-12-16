@@ -154,7 +154,7 @@ def _with_cspec(cfg, cspec):
                    "(RYR1); congenital_myopathy_ad, congenital_myopathy_ar (ACTA1); "
                    "vwd_ad, vwd_ar (VWF).")
 @click.option("--exclude-self-expert-panel", is_flag=True, default=False,
-              help="Benchmark mode: do not import PS3/PS4/PP1/BS2 from the ClinVar "
+              help="Benchmark mode: do not import PS4/PP1/BS2 from the ClinVar "
                    "expert-panel (>=3-star) record of the variant being classified, so the "
                    "evaluation does not read the reference curation itself. "
                    "Env: ACMG_EXCLUDE_SELF_EXPERT_PANEL=true.")
@@ -313,7 +313,7 @@ def classify(
                    "(RYR1); congenital_myopathy_ad, congenital_myopathy_ar (ACTA1); "
                    "vwd_ad, vwd_ar (VWF).")
 @click.option("--exclude-self-expert-panel", is_flag=True, default=False,
-              help="Benchmark mode: do not import PS3/PS4/PP1/BS2 from the ClinVar "
+              help="Benchmark mode: do not import PS4/PP1/BS2 from the ClinVar "
                    "expert-panel (>=3-star) record of the variant being classified, so the "
                    "evaluation does not read the reference curation itself. "
                    "Env: ACMG_EXCLUDE_SELF_EXPERT_PANEL=true.")
@@ -432,7 +432,7 @@ def _somatic_options(f):
                           "ClinGen CSpecs (RYR1, ACTA1, VWF), e.g. "
                           "--cspec RYR1=congenital_myopathy_ar (repeatable)."),
         click.option("--exclude-self-expert-panel", is_flag=True, default=False,
-                     help="As in classify (benchmark mode): do not import PS3/PS4/PP1/BS2 "
+                     help="As in classify (benchmark mode): do not import PS4/PP1/BS2 "
                           "from the variant's own ClinVar expert-panel record."),
         click.option("--no-germline", is_flag=True, default=False,
                      help="Do not report the germline ACMG/AMP classification (by default it "

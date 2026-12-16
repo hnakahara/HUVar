@@ -3,8 +3,9 @@ PS3 -- well-established functional studies show a damaging effect.
 
 Evidence sources (in priority order):
 1. Curator-supplied supplement (user curation or the eRepo supplement) — any strength.
-2. PS3 applied by a ClinGen expert panel to this variant in ClinVar (>=3 stars),
-   imported at the strength the panel stated (curated evidence, not text mining).
+   PS3 applied by a ClinGen expert panel to the variant in ClinVar (>=3 stars) is NOT
+   imported (unlike PS4 / PP1 / BS2): functional evidence must come from the curator
+   or from the assay data below, not from the panel's own code for the variant.
 2a. Variant-level codes from the VCEPs' functional-evidence files (TP53 Table S3,
    OTC yeast complementation, GALT activity table, PAH, IDUA Appendix 3;
    criteria/functional_assays.py, policy ``vcep_table``).
@@ -17,11 +18,14 @@ Evidence sources (in priority order):
    BRCA1/2, otherwise MaveDB clinical calibrations (Brnich 2019 OddsPath strengths,
    per-gene VCEP rules). Used for TP53 when the NCI data are off or lack the variant.
    When the variant was assessed (PS3, BS3 or indeterminate), text mining is not used.
-3. Text mining of other (non-expert-panel) ClinVar submissions describing a
-   damaging wet-lab assay. Evidence is counted by DISTINCT cited PMIDs (so several
+3. Text mining of ClinVar submissions describing a damaging wet-lab assay,
+   including the narrative of expert-panel submissions. ACMG codes are removed from
+   the texts first, so a cited "PS3" never counts by itself: the evidence is the
+   study the text describes. Evidence is counted by DISTINCT cited PMIDs (so several
    submissions citing the same study count once) and is capped at Supporting:
    the assay validation required by Brnich et al. 2019 (positive/negative
-   controls, OddsPath) cannot be assessed from submission text.
+   controls, OddsPath) cannot be assessed from submission text. Benchmark mode
+   (exclude_self_expert_panel) drops the PMIDs mined from expert-panel narratives.
 """
 from __future__ import annotations
 from acmg_classifier.config import Config
@@ -95,13 +99,13 @@ class PS3Evaluator(CriterionEvaluator):
         supplement: list[SupplementEntry] | None = None,
     ) -> CriteriaResult:
         from acmg_classifier.criteria.curated_sources import (
-            SRC_TEXT_MINING, from_expert_panel, from_supplement,
+            SRC_TEXT_MINING, from_supplement,
         )
-        # 1. Curator-supplied evidence, 2. expert-panel assertion in ClinVar.
-        for r in (from_supplement(ACMGCriterion.PS3, supplement),
-                  from_expert_panel(ACMGCriterion.PS3, self._cfg, variant)):
-            if r is not None:
-                return r
+        # 1. Curator-supplied evidence. The expert panel's own PS3 for the
+        #    variant in ClinVar is not imported (see the module docstring).
+        r = from_supplement(ACMGCriterion.PS3, supplement)
+        if r is not None:
+            return r
 
         # Gene gate: some VCEPs do not allow a text-mined PS3 at all (no PS3 code,
         # or PS3 not applicable for in vitro assays). Withhold the free-text
@@ -135,8 +139,10 @@ class PS3Evaluator(CriterionEvaluator):
         from acmg_classifier.local_db.clinvar_sqlite import (
             query_functional_evidence, query_functional_pmids,
         )
+        include_ep = getattr(self._cfg, "exclude_self_expert_panel", False) is not True
         pmids = query_functional_pmids(
             self._cfg.clinvar_sqlite, variant.chrom, variant.pos, variant.ref, variant.alt,
+            include_expert_panel=include_ep,
         )
         if pmids is None:  # old ClinVar build without PMIDs -> SCV count
             n = query_functional_evidence(
