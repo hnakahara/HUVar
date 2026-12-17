@@ -89,23 +89,41 @@ def strip_acmg_codes(text: str) -> str:
     return _ACMG_CODE_RE.sub(" ", text or "")
 
 
-_SENTENCE_SPLIT = re.compile(r"(?<=[.;])\s+(?=[A-Z(\[])")
+# Sentence boundaries. A citation is kept with the sentence it supports
+# ("... of wild type. (PMID: 1)", "...; PMID: 1)").
+_SENTENCE_SPLIT = re.compile(r"(?<=[.;])\s+(?=[A-Z(\[])(?![(\[]?\s*(?:PMID|PubMed))")
+
+
+def _is_functional_claim(text: str) -> bool:
+    """Positive indicator, no negation, and a PMID for a quantitative claim."""
+    return bool(_FUNCTIONAL_POS.search(text)
+                and not _FUNCTIONAL_NEG.search(_mask_reference_activity(text))
+                and not (_QUANT_FUNCTIONAL.search(text) and not _PMID_RE.search(text)))
+
+
+def functional_sentences(text: str, by_sentence: bool = False) -> list[str]:
+    """Sentences of *text* (ACMG codes already removed) that describe a damaging
+    functional study.
+
+    ``by_sentence`` (expert-panel narratives) applies the whole rule per sentence. A
+    VCEP narrative summarises every criterion, so a whole-text negation (e.g. the in
+    silico predictors cited for PP3 / BP4, or "segregation was not observed")
+    would otherwise cancel a functional study described in another sentence. For
+    the other submitters the whole text must pass first, as before.
+
+    A sentence that reports a normal, wild-type-like or conflicting result
+    (_reports_normal_function) is never counted, whoever submitted it."""
+    if not by_sentence and not _is_functional_claim(text):
+        return []
+    return [t for t in _SENTENCE_SPLIT.split(text)
+            if _is_functional_claim(t) and not _reports_normal_function(t)]
 
 
 def functional_hit(text: str, by_sentence: bool = False) -> bool:
-    """Whether *text* (ACMG codes already removed) describes a damaging functional
-    study: a positive indicator, no negation, and a PMID for a quantitative claim.
+    """Whether *text* describes a damaging functional study (functional_sentences)."""
+    return bool(functional_sentences(text, by_sentence))
 
-    ``by_sentence`` (expert-panel narratives) applies the rule per sentence. A VCEP
-    narrative summarises every criterion, so a whole-text negation (e.g. the in
-    silico predictors cited for PP3 / BP4, or "segregation was not observed")
-    would otherwise cancel a functional study described in another sentence."""
-    parts = _SENTENCE_SPLIT.split(text) if by_sentence else [text]
-    for t in parts:
-        if _FUNCTIONAL_POS.search(t) and not _FUNCTIONAL_NEG.search(t):
-            if not (_QUANT_FUNCTIONAL.search(t) and not _PMID_RE.search(t)):
-                return True
-    return False
+
 # Phrases that negate a damaging functional result — skip the SCV if present.
 # Robust to adverbs between the negator and verb ("does not substantially affect")
 # and to both word orders ("normal protein function" / "protein function was normal").
@@ -144,6 +162,94 @@ _FUNCTIONAL_NEG = re.compile(
         r"\b(in|nor)\s+(functional|experimental)\s+(assay|stud|analys)",
     re.IGNORECASE,
 )
+# Activity stated against the wild type. In "<15% of wild-type activity" or "lower than
+# normal enzyme activity" the words "wild-type / normal activity" name the reference, not
+# the result, so they must not read as a negation ("the assay showed normal activity").
+_LOW_ACTIVITY = 50.0     # below half of the wild type: a damaging result
+_NORMAL_ACTIVITY = 80.0  # from 80% of the wild type: a normal result (RUNX1 VCEP: 80-115%)
+_PCT_OF_WT = re.compile(
+    r"(?P<low>(?:<|≤|\b(?:less|lower|fewer)\s+than|\bbelow|\bunder|\bup\s+to|\bat\s+most)\s*=?\s*)?"
+    r"(?P<high>(?:>|≥|\b(?:more|greater|higher)\s+than|\babove|\bover|\bat\s+least)\s*=?\s*)?"
+    r"(?:(?P<a>\d+(?:\.\d+)?)\s*%?\s*(?:-|–|—|to|and)\s*)?(?P<b>\d+(?:\.\d+)?)\s*%\s*"
+    r"(?P<mid>(?:(?:residual|remaining|the|of|that|compared|relative|to|with|in|comparison|"
+        r"(?:enzym\w+\s+)?activit\w+)\s+){0,6})"
+    r"(?P<wt>wild[\s-]?type|wt|normal)\b(?!\s+(?:control|individual|subject|donor|range))",
+    re.IGNORECASE)
+_COMPARED_TO_WT = re.compile(
+    r"\b((?:compared\s+(?:to|with)|relative\s+to|in\s+comparison\s+(?:to|with)|than|versus|vs\.?)\s+"
+    r"(?:that\s+of\s+)?(?:the\s+)?)(?:wild[\s-]?type|normal)\b", re.IGNORECASE)
+
+
+def _mask_reference_activity(text: str) -> str:
+    """*text* with "wild-type" / "normal" replaced where it is only the reference of a
+    low percentage or of a comparison. Percentages from _LOW_ACTIVITY up are left as
+    they are, so "95% of wild-type activity" still reads as a normal result."""
+    def pct(m: re.Match) -> str:
+        top = float(m["b"])
+        low = not m["high"] and (top < _LOW_ACTIVITY or (m["low"] and top <= _LOW_ACTIVITY))
+        return m[0][:m.start("wt") - m.start()] + "reference-level" if low else m[0]
+    if "%" in text:
+        text = _PCT_OF_WT.sub(pct, text)
+    return _COMPARED_TO_WT.sub(r"\1reference-level", text)
+
+
+def _normal_percentage(sentence: str) -> bool:
+    """Every activity given against the wild type is _NORMAL_ACTIVITY or more."""
+    ms = list(_PCT_OF_WT.finditer(sentence))
+    return bool(ms) and all(not m["low"] and float(m["a"] or m["b"]) >= _NORMAL_ACTIVITY for m in ms)
+
+
+# Normal, wild-type-like or conflicting results that _FUNCTIONAL_NEG misses. They are
+# applied to single sentences only: in a whole SCV text, "conflicting" usually refers
+# to the ClinVar classifications and "similar to" to something else.
+_WT = r"(?:the\s+)?(?:that\s+of\s+)?(?:the\s+)?(?:wild[\s-]?type|wt|normal|reference)\b"
+_ASSAY_NOUN = r"(?:activit\w*|function\w*|transactivation|expression|secretion|splicing|" \
+              r"locali[sz]ation|stability|binding|uptake|traffick\w*|levels?)"
+_RESULT_NEG = re.compile(
+    # "do not show an increased sensitivity", "did not cause a significant decrease"
+    r"\b(?:not|n't)\s+(?:\w+\s+){0,2}?(?:show|demonstrat\w*|exhibit|display|reveal|caus\w*|"
+        r"result\s+in|lead\s+to|have|ha[ds])\s+(?:(?!(?:and|but)\b)\w+\s+){0,4}?"
+        r"(?:reduc|decreas|differ|defect|impair|loss|abnormal|aberrant|alter|hypersensitiv|"
+        r"increas\w*\s+(?:in\s+)?(?:\w+\s+)?sensitiv)|"
+    # "activity (was) not significantly reduced"
+    r"\bnot\s+(?!only\b)(?:\w+\s+){0,2}?(?:reduced|decreased|impaired|diminished|abolished|defective)\b|"
+    # "no significant decrease / difference"
+    r"\bno\s+(?:\w+\s+){0,3}?(?:reduction|decrease|difference|defect|impairment|alteration|"
+        r"loss\s+of|abnormalit\w*|hypersensitivity)\b|"
+    # "conflicting data", "results were inconclusive"
+    r"\b(?:conflicting|contradictory|inconsistent|inconclusive|equivocal|discordant)\s+"
+        r"(?:\w+\s+){0,3}?(?:data|results?|evidence|findings?|stud\w*|assays?)\b|"
+    r"\b(?:data|results?|evidence|findings?|stud(?:y|ies)|assays?)\s+(?:\w+\s+){0,3}?"
+        r"(?:conflicting|contradictory|inconsistent|inconclusive|equivocal|discordant)\b",
+    re.IGNORECASE,
+)
+# "as effectively as wild type", "similar solubility and secretion levels to wild type",
+# "wild-type-like", "normal GAMT enzyme activity", "fully restored".
+_RESULT_NORMAL = re.compile(
+    rf"\bas\s+\w+\s+as\s+{_WT}|"
+    rf"(?<!not )\b(?:similar|comparable|equivalent|identical|equal|close)\s+(?:\w+\s+){{0,5}}?to\s+{_WT}|"
+    rf"\bindistinguishable\s+from\s+{_WT}|\b(?:near[\s-])?wild[\s-]?type[\s-]like\b|"
+    r"(?<!of )(?<!of the )(?<!than )(?<!compared to )(?<!compared with )(?<!relative to )(?<!not )(?<!the )\bnormal\s+"
+        r"(?:(?!(?:control|individual|subject|donor|range|value|people|cell|allele|and|or|but|by|in|"
+        rf"with|was|were|is|are|show|had|has)\w*\b)[\w-]+\s+){{0,3}}?{_ASSAY_NOUN}\b|"
+    r"\b(?:fully|completely)\s+(?:restor|rescu|complement|functional)\w*",
+    re.IGNORECASE,
+)
+_DAMAGE = re.compile(
+    r"\b(?:reduc|decreas|impair|abolish|defect|diminish|undetectable|abnormal|aberrant|lower)\w*|"
+    r"\bloss\s+of\b", re.IGNORECASE)
+
+
+def _reports_normal_function(sentence: str) -> bool:
+    """Whether a functional sentence reports no damage, or conflicting results. A
+    normal-looking read-out next to a damaging one ("solubility similar to that of
+    wild type but activity reduced to 5%") does not cancel the damaging one."""
+    if _RESULT_NEG.search(sentence):
+        return True
+    normal = _normal_percentage(sentence) or _RESULT_NORMAL.search(_mask_reference_activity(sentence))
+    return bool(normal and not _DAMAGE.search(sentence))
+
+
 # A quantitative functional claim (activity / levels / % of wild-type, protein
 # stability/expression, transactivation) only counts toward PS3 when the SCV
 # cites a PMID for the study — an uncited quantitative assertion is not
@@ -159,7 +265,7 @@ _QUANT_FUNCTIONAL = re.compile(
         r"[^.]{0,30}?activit",
     re.IGNORECASE,
 )
-_PMID_RE = re.compile(r"\bPMIDs?\b\s*:?\s*\d{3,9}", re.IGNORECASE)
+_PMID_RE = re.compile(r"\b(?:PMIDs?|PubMed(?:\s+IDs?)?)\b\s*:?\s*\d{3,9}", re.IGNORECASE)
 # Positive indicators of cosegregation (PP1).
 _SEGREGATION_POS = re.compile(r"segregat|\bPP1\b", re.IGNORECASE)
 # Phrases that negate cosegregation.
@@ -308,15 +414,37 @@ def _mine_ep_criteria(text: str) -> str | None:
     return ";".join(f"{k}:{v}" for k, v in sorted(found.items())) or None
 
 
-_PMID_NUM_RE = re.compile(r"\bPMIDs?\b\s*:?\s*(\d{4,9})", re.IGNORECASE)
+# "PMID: 1", "PMIDs 1, 2 and 3", "PubMed:1", "PMID: 1, PMID: 2".
+_PMID_LIST_RE = re.compile(
+    r"\b(?:PMIDs?|PubMed(?:\s+IDs?)?)\b\s*:?\s*(\d{4,9}(?:\s*(?:,|;|/|&|and)\s*\d{6,9})*)",
+    re.IGNORECASE)
+
+# Papers on variant classification itself. Cited by many submitters for their method,
+# they are never the functional study.
+_GUIDELINE_PMIDS = frozenset({
+    "25741868",  # ACMG/AMP 2015 (Richards)
+    "28492532",  # Sherloc (Nykamp 2017)
+    "29300386",  # ACMG/AMP as a Bayesian framework (Tavtigian 2018)
+    "32720330",  # point system (Tavtigian 2020)
+    "31892348",  # PS3 / BS3 (Brnich 2019)
+    "30192042",  # PVS1 (Abou Tayoun 2018)
+    "37352859",  # PVS1 / splicing (Walker 2023)
+    "30311383",  # BA1 (Ghosh 2018)
+    "29543229",  # PP5 / BP6 (Biesecker 2018)
+    "31479589",  # overview of specifications (Harrison 2019)
+    "30311380",  # PTEN VCEP criteria (Mester 2018)
+})
 
 
-def _scv_pmids(scv: ET.Element, text: str) -> set[str]:
-    """PubMed IDs cited by an SCV (structured citations + PMIDs in the text)."""
-    ids = {c.text.strip() for c in scv.findall(".//Citation/ID[@Source='PubMed']")
-           if c.text and c.text.strip().isdigit()}
-    ids |= set(_PMID_NUM_RE.findall(text or ""))
-    return ids
+def functional_study_pmids(sentences: list[str]) -> set[str]:
+    """PubMed IDs cited in the functional sentences themselves, without guideline
+    papers. The other citations of the SCV (case reports, population data, methods)
+    say nothing about a functional study and are not counted."""
+    ids: set[str] = set()
+    for t in sentences:
+        for m in _PMID_LIST_RE.finditer(t):
+            ids |= set(re.findall(r"\d{4,9}", m.group(1)))
+    return ids - _GUIDELINE_PMIDS
 
 
 def _ep_scv_texts(elem: ET.Element) -> list[str]:
@@ -802,10 +930,11 @@ def _parse_clinvarset(elem: ET.Element, assembly: str):
             # ACMG codes removed (a cited "PS3" is never evidence by itself). Expert-
             # panel narratives are mined too: their PMIDs carry EP_PMID_PREFIX.
             func_text = strip_acmg_codes(combined)
-            # A quantitative functional claim must cite a PMID to count.
-            if func_text.strip() and functional_hit(func_text, by_sentence=is_ep):
+            # Only the PMIDs cited in the functional sentences count.
+            func_sentences = functional_sentences(func_text, by_sentence=is_ep)
+            if func_sentences:
                 functional += 1
-                ids = _scv_pmids(scv, func_text)
+                ids = functional_study_pmids(func_sentences)
                 functional_pmids |= ({EP_PMID_PREFIX + i for i in ids} if is_ep else ids)
             # Segregation (PP1, information only) keeps the non-expert-panel SCVs;
             # the expert panel's PP1 is imported as curated evidence (ep_criteria).

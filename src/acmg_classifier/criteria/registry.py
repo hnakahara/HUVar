@@ -184,6 +184,9 @@ class CriteriaRegistry:
         # for ANY criterion — not just the historically supplement-aware ones.
         self._apply_supplement_override(results, supplement)
 
+        # A text-mined PS3 never stands against a BS3 from a curator or an assay.
+        _apply_bs3_text_ps3_exclusion(results)
+
         # TP53 VCEP caveats for the protein-level functional codes (run before the
         # PVS1<->PP3 pass, which would otherwise hide a splice-based PP3).
         _apply_tp53_functional_caveats(results, annotation)
@@ -690,6 +693,22 @@ def _apply_bs1_bs2_exclusion(results: list[CriteriaResult], annotation: Annotati
             r.suppressed = True
             r.evidence += (f" [suppressed: {pc.gene_symbol} VCEP — BS2 from gnomAD counts "
                            "is not co-applied with BS1]")
+
+
+def _apply_bs3_text_ps3_exclusion(results: list[CriteriaResult]) -> None:
+    """PS3 mined from ClinVar texts is suppressed when BS3 is met. BS3 only comes from
+    curated evidence or calibrated assay data, which outrank a text match that cannot
+    tell how the study was validated. PS3 from a curator or from assay data is kept."""
+    from acmg_classifier.criteria.curated_sources import SRC_TEXT_MINING
+
+    if not any(r.criterion == ACMGCriterion.BS3 and r.triggered and not r.suppressed
+               for r in results):
+        return
+    for r in results:
+        if (r.criterion == ACMGCriterion.PS3 and r.triggered and not r.suppressed
+                and (r.evidence or "").startswith(SRC_TEXT_MINING)):
+            r.suppressed = True
+            r.evidence += " [suppressed: BS3 met; text-mined PS3 is not applied against it]"
 
 
 def _apply_tp53_functional_caveats(results: list[CriteriaResult], annotation: AnnotationData) -> None:

@@ -125,6 +125,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   and dropped by `--exclude-self-expert-panel`. Still capped at Supporting and
   counted by distinct PMIDs. Requires rebuilding the ClinVar SQLite
   (`setup_data.py --only clinvar-sqlite`).
+- **PS3 text mining: normal results, unrelated citations and BS3 conflicts.**
+  (1) A functional sentence that reports a normal, wild-type-like or conflicting result
+  ("do not show an increased sensitivity", "as effectively as wild type", "normal GAMT
+  enzyme activity", "conflicting data", "95% of wild type") is no longer counted, while
+  "<15% of wild-type activity" and "lower than normal enzyme activity" now count as
+  damaging: they used to be discarded because "wild-type activity" reads as a normal
+  result (below 50% of the wild type is damaging, from 80% normal; 50-80% as before). (2) Only the PMIDs cited in
+  the functional sentences are counted, not every citation of the submission; guideline
+  papers (ACMG/AMP 2015, Sherloc, Brnich 2019, ...) are excluded. A submission that names
+  no PMID next to the functional result therefore no longer gives PS3. (3) A text-mined
+  PS3 is suppressed when BS3 is met (curated or assay-based). (1) and (2) require
+  rebuilding the ClinVar SQLite: move the old SQLite away and run `setup_data.py --only
+  clinvar-sqlite` (keeps the downloaded XML), or add `--force-clinvar` for a new release.
 
 - **KCNQ4 functional assays: `oddspath` capped at Supporting (was `not_applicable`).** The
   Hearing Loss VCEP specification (GN005 v2.0) allows PS3_Supporting / BS3_Supporting for

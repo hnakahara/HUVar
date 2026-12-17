@@ -21,11 +21,15 @@ Evidence sources (in priority order):
 3. Text mining of ClinVar submissions describing a damaging wet-lab assay,
    including the narrative of expert-panel submissions. ACMG codes are removed from
    the texts first, so a cited "PS3" never counts by itself: the evidence is the
-   study the text describes. Evidence is counted by DISTINCT cited PMIDs (so several
+   study the text describes. A sentence reporting a normal, wild-type-like or
+   conflicting result is not counted. Evidence is counted by DISTINCT PMIDs cited in
+   the functional sentences themselves, guideline papers excluded (so several
    submissions citing the same study count once) and is capped at Supporting:
    the assay validation required by Brnich et al. 2019 (positive/negative
    controls, OddsPath) cannot be assessed from submission text. Benchmark mode
    (exclude_self_expert_panel) drops the PMIDs mined from expert-panel narratives.
+   A text-mined PS3 is suppressed when BS3 is met (registry,
+   _apply_bs3_text_ps3_exclusion).
 """
 from __future__ import annotations
 from acmg_classifier.config import Config
@@ -134,8 +138,8 @@ class PS3Evaluator(CriterionEvaluator):
                 f"{gene}: VCEP does not permit a ClinVar-text PS3 (no PS3 / in vitro N/A)",
             )
 
-        # 3. Text mining: distinct PMIDs cited by non-expert-panel SCVs that
-        #    describe a damaging functional assay (Supporting cap).
+        # 3. Text mining: distinct PMIDs cited in the SCV sentences that describe
+        #    a damaging functional assay (Supporting cap).
         from acmg_classifier.local_db.clinvar_sqlite import (
             query_functional_evidence, query_functional_pmids,
         )
