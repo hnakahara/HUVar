@@ -169,3 +169,26 @@ def test_intermediate_activity_unchanged():
     # 50-80%: as before, "... of wild-type activity" is not counted, "... of wild type" is.
     assert not functional_hit("In vitro assays showed 60% of wild-type activity (PMID: 12345678).")
     assert functional_hit("In vitro assays showed enzyme activity at 60% of wild type (PMID: 12345678).")
+
+
+_IVCT = ("This variant has been reported in an individual with a personal or family history of an MH episode "
+         "and a positive in vitro contracture test (IVCT) or caffeine halothane contracture test (CHCT) "
+         "result, PS4_Supporting (PMID:30236257).")
+
+
+@pytest.mark.parametrize("text", [
+    _IVCT,
+    "Seven individuals had positive IVCT or CHCT assays (PMID: 30236257).",
+    "In vitro muscle contracture testing was positive in the proband (PMID: 30236257).",
+    "The caffeine-halothane contracture assay was abnormal in two relatives (PMID: 30236257).",
+])
+@pytest.mark.parametrize("by_sentence", [True, False])
+def test_contracture_test_is_a_diagnosis_not_a_functional_study(text, by_sentence):
+    assert not functional_hit(strip_acmg_codes(text), by_sentence=by_sentence)
+
+
+def test_functional_study_next_to_contracture_test_still_counted():
+    text = _IVCT + " " + DAMAGING[0]
+    assert _pmids(text) == {"16163667"}
+    assert _pmids("A positive in vitro contracture test was found, and functional studies in HEK293 cells "
+                  "showed increased sensitivity to agonists (PMID: 16163667).") == {"16163667"}

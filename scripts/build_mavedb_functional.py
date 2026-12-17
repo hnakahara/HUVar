@@ -16,7 +16,17 @@ strength) on its functional ranges:
 
 For every mapped variant (current MaveDB mapping) the score is placed in each
 calibration's functional ranges (numeric ranges, or class labels read from the
-score set's own class column), giving one row per (variant, calibration). The
+score set's own class column), giving one row per (variant, calibration).
+
+Some class-based calibrations cannot be read from the score set's columns: the
+classes are not in any column (NDUFAF6, urn:mavedb:00000663-a-1) or the column
+holds codes that differ from the class labels (PTEN VAMP-seq, urn:mavedb:00000013-a-1:
+1.0-4.0 vs low ... wt-like). For these the per-variant result is read from the
+dump's GA4GH VA-Spec file (``va/{urn}.va.ndjson``): its pathogenicity statement
+names the contributing calibration and the ACMG outcome (e.g. ``PS3_strong``),
+which is matched back to the calibration's functional class. A record is used
+only when that calibration is the only one contributing, so the outcome is that
+calibration's own. The
 runtime (``criteria/functional_assays.py``) picks the calibration (primary / most
 conservative; clinical before RUO) and re-derives the strength from the range's
 OddsPath with the VCEP or Brnich et al. 2019 thresholds.
@@ -104,6 +114,71 @@ def _class_column(cal: dict, rows: list[dict]) -> str | None:
     return None
 
 
+def _class_based(cal: dict) -> bool:
+    return any(f.get("range") is None for f in cal.get("functionalClassifications") or [])
+
+
+def _va_record(line: str) -> tuple[str, frozenset, str | None, str | None] | None:
+    """(variant URN, contributing calibration URNs, ACMG outcome code, functional
+    class code) from one line of a ``va/{urn}.va.ndjson`` file; None without an
+    annotation."""
+    d = json.loads(line)
+    a = d.get("annotation")
+    if not a:
+        return None
+    cals = frozenset(c.get("id") for c in a.get("contributions") or []
+                     if str(c.get("id") or "").startswith("urn:mavedb:calibration-"))
+    outcome = None
+    func = None
+    for el in a.get("hasEvidenceLines") or []:
+        code = (((el.get("evidenceOutcome") or {}).get("primaryCoding")) or {}).get("code")
+        if code and outcome is None:
+            # "PS3_moderate", "BS3_supporting"; the default strength has no suffix
+            # ("PS3" = strong, given in strengthOfEvidenceProvided); "PS3_not_met"
+            # (an indeterminate class) is no ACMG outcome.
+            crit, _, strength = code.partition("_")
+            if not strength:
+                strength = (((el.get("strengthOfEvidenceProvided") or {}).get("primaryCoding"))
+                            or {}).get("code") or "strong"
+            if strength.lower() != "not_met":
+                outcome = f"{crit}_{strength.lower()}"
+        for item in el.get("hasEvidenceItems") or []:
+            f = (((item.get("classification") or {}).get("primaryCoding")) or {}).get("code")
+            if f and func is None:
+                func = f
+    if func is None and (a.get("proposition") or {}).get("type") == \
+            "ExperimentalVariantFunctionalImpactProposition":
+        func = (((a.get("classification") or {}).get("primaryCoding")) or {}).get("code")
+    return d.get("variant_urn"), cals, outcome, func
+
+
+def _va_hit(cal: dict, outcome: str | None, func: str | None) -> dict | None:
+    """The calibration's functional class for a VA outcome such as ``PS3_strong``
+    (classes with the same criterion and strength, e.g. PTEN low and possibly_low,
+    are merged: labels joined, the weakest OddsPath kept)."""
+    fcs = cal.get("functionalClassifications") or []
+    if outcome:
+        crit, _, strength = outcome.partition("_")
+        cand = [f for f in fcs
+                if (f.get("acmgClassification") or {}).get("criterion", "").upper() == crit.upper()
+                and (f.get("acmgClassification") or {}).get("evidenceStrength", "").upper()
+                == strength.upper()]
+    else:
+        cand = [f for f in fcs if not f.get("acmgClassification")]
+        if func and len(cand) > 1:
+            cand = [f for f in cand if f.get("functionalClassification") == func] or cand
+    if not cand:
+        return None
+    hit = dict(cand[0])
+    if len(cand) > 1:
+        hit["label"] = "/".join(f.get("label") or "" for f in cand)
+        odds = [f["oddspathsRatio"] for f in cand if f.get("oddspathsRatio") is not None]
+        if odds:
+            crit = (hit.get("acmgClassification") or {}).get("criterion", "")
+            hit["oddspathsRatio"] = min(odds) if crit.upper().startswith("PS") else max(odds)
+    return hit
+
+
 def _key(mapped: dict) -> tuple[str, str] | None:
     pm = mapped.get("postMapped") or {}
     if pm.get("type") != "Allele":
@@ -124,6 +199,8 @@ def build(dump: Path, out_dir: Path) -> dict:
     wanted: dict[str, dict] = {}
     mapped: dict[str, list] = {}
     scores: dict[str, list] = {}
+    need_va: set[str] = set()
+    va: dict[str, list] = {}
     for name, fh in _iter_dump(dump):
         if name == "main.json":
             meta = json.load(fh)
@@ -140,6 +217,8 @@ def build(dump: Path, out_dir: Path) -> dict:
                 if len(s.get("targetGenes") or []) != 1:
                     continue
                 wanted[s["urn"].replace(":", "-")] = s
+                if any(_usable_cal(c) and _class_based(c) for c in s["scoreCalibrations"]):
+                    need_va.add(s["urn"].replace(":", "-"))
             continue
         if meta is None:
             continue
@@ -151,6 +230,8 @@ def build(dump: Path, out_dir: Path) -> dict:
             mapped[prefix] = json.load(fh)
         elif base.endswith(".scores.csv"):
             scores[prefix] = list(csv.DictReader(io.StringIO(fh.read().decode("utf-8"))))
+        elif base.endswith(".va.ndjson") and prefix in need_va:
+            va[prefix] = [r for r in (_va_record(ln) for ln in io.TextIOWrapper(fh, "utf-8")) if r]
     if meta is None:
         raise SystemExit("main.json not found in the dump")
 
@@ -166,7 +247,19 @@ def build(dump: Path, out_dir: Path) -> dict:
         by_acc = {r["accession"]: r for r in score_rows}
         class_cols = {c["urn"]: _class_column(c, score_rows) for c in cals
                       if any(f.get("range") is None for f in c["functionalClassifications"])}
-        usable = [c for c in cals if c["urn"] not in class_cols or class_cols[c["urn"]]]
+        # Class-based calibrations without a class column: per-variant results from
+        # the VA-Spec file, where this calibration is the only contributor.
+        va_hits: dict[str, dict] = {}
+        for c in cals:
+            if c["urn"] not in class_cols or class_cols[c["urn"]]:
+                continue
+            hits = {vu: _va_hit(c, outcome, func)
+                    for vu, cal_ids, outcome, func in va.get(prefix) or []
+                    if cal_ids == {c["urn"]}}
+            if hits:
+                va_hits[c["urn"]] = hits
+        usable = [c for c in cals
+                  if c["urn"] not in class_cols or class_cols[c["urn"]] or c["urn"] in va_hits]
         n = 0
         levels = set()
         for m in mapped.get(prefix) or []:
@@ -184,7 +277,12 @@ def build(dump: Path, out_dir: Path) -> dict:
             for c in usable:
                 col = class_cols.get(c["urn"])
                 hit = None
-                for f in c["functionalClassifications"]:
+                if c["urn"] in va_hits:
+                    if m.get("variantUrn") not in va_hits[c["urn"]]:
+                        continue
+                    hit = va_hits[c["urn"]][m["variantUrn"]]
+                    col = "va"
+                for f in ([] if col == "va" else c["functionalClassifications"]):
                     if col:
                         if f.get("class") and r.get(col) == f["class"]:
                             hit = f

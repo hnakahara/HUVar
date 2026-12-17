@@ -19,6 +19,13 @@ At each position all three alternative alleles are written, so the file contains
 The reference allele comes from an indexed FASTA (``--fasta``; HUVar's
 ``<data>/GRCh38/genome/GRCh38.p14.fa``). Contig names with or without the ``chr``
 prefix are both accepted; the VCF uses ``chr``-prefixed names like the eRepo VCF.
+Without a local FASTA, ``--ensembl-ref`` takes the GRCh38 reference from the Ensembl
+REST API (``rest.ensembl.org``; the sequence of the regions only). In both cases the
+CDS of every transcript is checked for a start and a stop codon first.
+
+Genes are given with ``--genes`` and/or ``--genes-file`` (one symbol per line, ``#``
+comments; e.g. ``inputs/mave_calibrated_genes.txt``, the 32 genes with a MaveDB
+calibration in the 2026-06-24 dump).
 
 Because the MANE GFF is large (and not part of the repository), the regions can be
 written once with ``--write-regions`` and reused elsewhere with ``--regions``:
@@ -30,6 +37,12 @@ written once with ``--write-regions`` and reused elsewhere with ``--regions``:
     # on the server with the reference FASTA: write the VCF
     python scripts/make_saturation_vcf.py --regions inputs/brca12_saturation_regions_hg38.tsv \\
         --fasta /data/GRCh38/genome/GRCh38.p14.fa -o brca12_saturation_hg38.vcf
+
+    # MaveDB-calibrated genes, reference from Ensembl (no local FASTA)
+    python scripts/make_saturation_vcf.py --gff resources/gff/mane_phase16_rs.ucsc_seqids.gff \\
+        --genes-file inputs/mave_calibrated_genes.txt \\
+        --write-regions inputs/mave_calibrated_saturation_regions_hg38.tsv \\
+        --ensembl-ref -o inputs/mave_calibrated_saturation_hg38.vcf
 """
 from __future__ import annotations
 
@@ -166,9 +179,73 @@ def _check_codons(regions: list[tuple], fasta) -> None:
                          f"{', '.join(bad)} (wrong assembly or FASTA?)")
 
 
-def write_vcf(regions: list[tuple], fasta_path: Path, out: Path) -> dict:
-    import pysam  # HUVar dependency
-    fasta = pysam.FastaFile(str(fasta_path))
+class EnsemblReference:
+    """Minimal pysam.FastaFile stand-in backed by the Ensembl REST API (GRCh38).
+
+    The regions (merged when closer than ``gap`` bp) are fetched once, 50 per POST
+    request, so ``fetch`` never goes back to the server."""
+
+    URL = "https://rest.ensembl.org/sequence/region/human?coord_system_version=GRCh38"
+
+    def __init__(self, regions: list[tuple], gap: int = 200, batch: int = 50) -> None:
+        import json
+        import time
+        import urllib.request
+        by_chrom: dict = defaultdict(list)
+        for c, s, e, *_ in regions:
+            by_chrom[c[3:] if c.startswith("chr") else c].append((s, e))
+        wanted = []
+        for c, iv in by_chrom.items():
+            iv.sort()
+            cur = list(iv[0])
+            for s, e in iv[1:]:
+                if s - cur[1] <= gap:
+                    cur[1] = max(cur[1], e)
+                else:
+                    wanted.append((c, cur[0], cur[1]))
+                    cur = [s, e]
+            wanted.append((c, cur[0], cur[1]))
+        self._seq: dict[str, list[tuple[int, int, str]]] = defaultdict(list)
+        for i in range(0, len(wanted), batch):
+            chunk = wanted[i:i + batch]
+            body = json.dumps({"regions": [f"{c}:{s}..{e}:1" for c, s, e in chunk]}).encode()
+            for attempt in range(5):
+                try:
+                    req = urllib.request.Request(self.URL, data=body, headers={
+                        "Content-Type": "application/json", "Accept": "application/json"})
+                    res = json.load(urllib.request.urlopen(req, timeout=180))
+                    break
+                except Exception:
+                    if attempt == 4:
+                        raise
+                    time.sleep(2 * (attempt + 1))
+            got = {r["query"]: r["seq"].upper() for r in res}
+            for c, s, e in chunk:
+                seq = got.get(f"{c}:{s}..{e}:1")
+                if seq is None or len(seq) != e - s + 1:
+                    raise SystemExit(f"Ensembl did not return {c}:{s}-{e}")
+                self._seq[c].append((s, e, seq))
+            time.sleep(0.1)                           # Ensembl REST: <= 15 requests/s
+        self.references = list(self._seq)
+        self.filename = "Ensembl REST GRCh38"
+
+    def fetch(self, contig: str, start0: int, end: int) -> str:
+        c = contig[3:] if contig.startswith("chr") else contig
+        for s, e, seq in self._seq.get(c, []):
+            if s <= start0 + 1 and end <= e:
+                return seq[start0 + 1 - s:end - s + 1]
+        raise SystemExit(f"{contig}:{start0 + 1}-{end} was not fetched from Ensembl")
+
+
+def write_vcf(regions: list[tuple], fasta_path: Path | None, out: Path,
+              ensembl: bool = False) -> dict:
+    if ensembl:
+        fasta = EnsemblReference(regions)
+        ref_name = fasta.filename
+    else:
+        import pysam  # HUVar dependency
+        fasta = pysam.FastaFile(str(fasta_path))
+        ref_name = fasta_path.name
     # one region label per position (cds > exon_splice > intron_flank)
     rank = {"cds": 0, "exon_splice": 1, "intron_flank": 2}
     _check_codons(regions, fasta)
@@ -185,7 +262,7 @@ def write_vcf(regions: list[tuple], fasta_path: Path, out: Path) -> dict:
     chrom_order = sorted({c for c, _ in pos_info}, key=_chrom_key)
     with out.open("w", encoding="utf-8") as fh:
         fh.write("##fileformat=VCFv4.2\n")
-        fh.write(f"##source=HUVar make_saturation_vcf.py; reference={fasta_path.name}\n")
+        fh.write(f"##source=HUVar make_saturation_vcf.py; reference={ref_name}\n")
         fh.write('##INFO=<ID=GENE,Number=1,Type=String,Description="Gene (MANE Select)">\n')
         fh.write('##INFO=<ID=TX,Number=1,Type=String,Description="MANE Select transcript">\n')
         fh.write('##INFO=<ID=REGION,Number=1,Type=String,Description="cds / exon_splice / intron_flank">\n')
@@ -215,21 +292,39 @@ def main() -> int:
     src = ap.add_mutually_exclusive_group(required=True)
     src.add_argument("--gff", type=Path, help="MANE GFF (e.g. resources/gff/mane_phase16_rs.ucsc_seqids.gff)")
     src.add_argument("--regions", type=Path, help="regions BED written earlier with --write-regions")
-    ap.add_argument("--genes", nargs="+", default=["BRCA1", "BRCA2"])
+    ap.add_argument("--genes", nargs="+", default=None,
+                    help="gene symbols (default BRCA1 BRCA2 unless --genes-file is given)")
+    ap.add_argument("--genes-file", type=Path,
+                    help="file with one gene symbol per line (# comments); added to --genes")
     ap.add_argument("--flank", type=int, default=20, help="intronic bases per splice site (default 20)")
     ap.add_argument("--exon-splice", type=int, default=3,
                     help="exonic bases per splice site added at non-coding exon boundaries (default 3)")
     ap.add_argument("--write-regions", type=Path, help="write the regions BED here")
-    ap.add_argument("--fasta", type=Path, help="indexed reference FASTA (GRCh38) for the REF alleles")
+    ref = ap.add_mutually_exclusive_group()
+    ref.add_argument("--fasta", type=Path, help="indexed reference FASTA (GRCh38) for the REF alleles")
+    ref.add_argument("--ensembl-ref", action="store_true",
+                     help="take the GRCh38 REF alleles from the Ensembl REST API instead of a FASTA")
     ap.add_argument("-o", "--output", type=Path, help="output VCF")
     a = ap.parse_args()
+    genes = list(a.genes or [])
+    if a.genes_file:
+        for line in a.genes_file.read_text(encoding="utf-8").splitlines():
+            g = line.split("#", 1)[0].strip().split("\t")[0].strip()
+            if g and g not in genes:
+                genes.append(g)
+    if not genes:
+        genes = ["BRCA1", "BRCA2"]
+    a.genes = genes
 
     if a.gff:
         regions = regions_from_transcripts(read_mane_gff(a.gff, set(a.genes)), a.flank, a.exon_splice)
     else:
         regions = [r for r in read_regions(a.regions) if r[3] in set(a.genes)]
+        missing = set(a.genes) - {r[3] for r in regions}
         if not regions:
             ap.error(f"no regions for {', '.join(a.genes)} in {a.regions}")
+        if missing:
+            print(f"  warning: no regions in {a.regions} for {', '.join(sorted(missing))}")
     if a.write_regions:
         write_regions(regions, a.write_regions)
         n = defaultdict(int)
@@ -239,16 +334,16 @@ def main() -> int:
             print(f"  {g:8s} {k:13s} {v:6d} bp")
         print(f"regions -> {a.write_regions}")
     if a.output:
-        if not a.fasta:
-            ap.error("--fasta is required to write the VCF (REF alleles)")
-        counts = write_vcf(regions, a.fasta, a.output)
+        if not a.fasta and not a.ensembl_ref:
+            ap.error("--fasta or --ensembl-ref is required to write the VCF (REF alleles)")
+        counts = write_vcf(regions, a.fasta, a.output, ensembl=a.ensembl_ref)
         total = sum(v for k, v in counts.items() if isinstance(k, tuple))
         for (g, k), v in sorted((k, v) for k, v in counts.items() if isinstance(k, tuple)):
             print(f"  {g:8s} {k:13s} {v:6d} SNVs")
         print(f"{total} SNVs -> {a.output}" + (f" (skipped {counts['skipped_N']} N positions)"
                                               if counts.get("skipped_N") else ""))
     if not a.write_regions and not a.output:
-        ap.error("nothing to do: give --write-regions and/or -o/--fasta")
+        ap.error("nothing to do: give --write-regions and/or -o with --fasta / --ensembl-ref")
     return 0
 
 

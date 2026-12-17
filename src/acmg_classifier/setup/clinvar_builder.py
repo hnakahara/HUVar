@@ -70,6 +70,17 @@ _FUNCTIONAL_POS = re.compile(
     r"abolish|affects? .{0,20}function",
     re.IGNORECASE,
 )
+# Contracture tests on a patient's muscle biopsy (malignant hyperthermia). They diagnose the
+# patient (PS4 / PP1 / BS4 in the RYR1 VCEP narratives), they do not test the variant, so their
+# "in vitro" / "assay" is not a functional indicator. Other indicators in the sentence count.
+_DIAGNOSTIC_TEST = re.compile(
+    r"\bin[\s-]?vitro\s+(?:muscle\s+)?contracture(?:\s+(?:tests?|testing|assays?|stud(?:y|ies)))?\b|"
+    r"\bcaffeine(?:[\s/-]+(?:and\s+)?halothane)?\s+(?:muscle\s+)?contracture"
+        r"(?:\s+(?:tests?|testing|assays?|stud(?:y|ies)))?\b|"
+    r"\bcontracture\s+(?:tests?|testing|assays?)\b|"
+    r"\b(?:IVCT|CHCT)s?(?:\s+(?:tests?|testing|assays?))?\b",
+    re.IGNORECASE,
+)
 # ACMG/AMP criterion codes ("PS3", "PS3_Moderate", "BS3_Supporting", ...). They are
 # removed from SCV texts before the functional-study mining: PS3 is read from the
 # description of the study (literature-based), never from a cited code.
@@ -96,7 +107,7 @@ _SENTENCE_SPLIT = re.compile(r"(?<=[.;])\s+(?=[A-Z(\[])(?![(\[]?\s*(?:PMID|PubMe
 
 def _is_functional_claim(text: str) -> bool:
     """Positive indicator, no negation, and a PMID for a quantitative claim."""
-    return bool(_FUNCTIONAL_POS.search(text)
+    return bool(_FUNCTIONAL_POS.search(_DIAGNOSTIC_TEST.sub(" ", text))
                 and not _FUNCTIONAL_NEG.search(_mask_reference_activity(text))
                 and not (_QUANT_FUNCTIONAL.search(text) and not _PMID_RE.search(text)))
 

@@ -246,3 +246,26 @@ def test_old_data_table_without_ruo_column_falls_back_to_packaged(tmp_path):
     assert hit is not None and "research use only" in hit.evidence
     # Without the option the data copy is used as before.
     assert FunctionalAssays(Config(data_dir=tmp_path))._mavedb_path == shared / "mavedb_functional.tsv.gz"
+
+
+def test_pten_vampseq_igvf_class_calibration_used_by_default():
+    # PTEN VAMP-seq (00000013-a-1): the primary IGVF calibration is class-based and
+    # read from the dump's VA-Spec file. low/possibly_low = PS3 (OddsPath 29.4),
+    # capped at Supporting by the PTEN rule (GN003); BS3 is not applied for PTEN.
+    fa = FunctionalAssays(_cfg())
+    ps3 = fa.call(_v("chr10"), _ann("PTEN", "NM_000314.8", "NP_000305.3:p.Ala120Arg"))
+    assert ps3.criterion == ACMGCriterion.PS3 and ps3.strength == S.SUPPORTING
+    assert "urn:mavedb:00000013-a-1" in ps3.evidence and "research use only" not in ps3.evidence
+    bs3 = fa.call(_v("chr10"), _ann("PTEN", "NM_000314.8", "NP_000305.3:p.Ala120Val"))
+    assert bs3 is None or bs3.criterion is None
+
+
+def test_ndufaf6_igvf_class_calibration_used_by_default():
+    # NDUFAF6 (00000663-a-1): IGVF classes abnormal (OddsPath 6.0) / normal (0.133),
+    # no VCEP -> Brnich: PS3_Moderate / BS3_Moderate.
+    fa = FunctionalAssays(_cfg())
+    ps3 = fa.call(_v("chr8", 95025147, "G", "A"), _ann("NDUFAF6", "NM_152416.4", None))
+    assert ps3.criterion == ACMGCriterion.PS3 and ps3.strength == S.MODERATE
+    assert "research use only" not in ps3.evidence
+    bs3 = fa.call(_v("chr8", 95025146, "G", "T"), _ann("NDUFAF6", "NM_152416.4", None))
+    assert bs3.criterion == ACMGCriterion.BS3 and bs3.strength == S.MODERATE

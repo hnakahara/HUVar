@@ -1,0 +1,37 @@
+# Genes with a MaveDB calibration (functional classes) on a human protein-coding score set,
+# MaveDB dump 2026-06-24 (Zenodo 20840937; CC0), 32 genes. Columns: gene <TAB> group.
+# clinical_strength: clinical (not research-use-only) calibration with ACMG strength / OddsPath
+# ruo_strength:      ACMG strength only in a research-use-only calibration (ExCALIBR)
+# classes_only:      functional classes without ACMG strength (any ExCALIBR only on superseded sets)
+ASPA	clinical_strength
+BRCA1	clinical_strength
+BRCA2	clinical_strength
+G6PD	clinical_strength
+GCK	clinical_strength
+JAG1	clinical_strength
+KCNE1	clinical_strength
+KCNH2	clinical_strength
+KCNQ4	clinical_strength
+MSH2	clinical_strength
+NDUFAF6	clinical_strength
+PTEN	clinical_strength
+SCN5A	clinical_strength
+SGCB	clinical_strength
+TP53	clinical_strength
+CALM1	ruo_strength
+CBS	ruo_strength
+CHEK2	ruo_strength
+DDX3X	ruo_strength
+F9	ruo_strength
+HMBS	ruo_strength
+PAX6	ruo_strength
+RHO	ruo_strength
+TARDBP	ruo_strength
+TSC2	ruo_strength
+BARD1	classes_only
+CTCF	classes_only
+FGFR1	classes_only
+PALB2	classes_only
+RAD51D	classes_only
+SFPQ	classes_only
+XRCC2	classes_only

@@ -135,7 +135,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   the functional sentences are counted, not every citation of the submission; guideline
   papers (ACMG/AMP 2015, Sherloc, Brnich 2019, ...) are excluded. A submission that names
   no PMID next to the functional result therefore no longer gives PS3. (3) A text-mined
-  PS3 is suppressed when BS3 is met (curated or assay-based). (1) and (2) require
+  PS3 is suppressed when BS3 is met (curated or assay-based). (4) The contracture tests
+  that diagnose malignant hyperthermia in a patient ("in vitro contracture test", IVCT,
+  CHCT; cited for PS4 in the RYR1 VCEP narratives) are not functional studies of the
+  variant and are no longer an indicator. (1), (2) and (4) require
   rebuilding the ClinVar SQLite: move the old SQLite away and run `setup_data.py --only
   clinvar-sqlite` (keeps the downloaded XML), or add `--force-clinvar` for a new release.
 
@@ -534,6 +537,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   HUVar_app's TransVar service reads it from there.
 
 ### Fixed
+
+- **MaveDB class-based clinical calibrations without a class column are no longer
+  dropped** (`scripts/build_mavedb_functional.py`). Two primary calibrations ("IGVF Coding
+  Variant Focus Group -- Controls: All Variants") assign classes rather than score ranges,
+  and their classes cannot be read from the score set's columns: PTEN VAMP-seq
+  (urn:mavedb:00000013-a-1; the `abundance_class` column holds 1.0-4.0, not low ... wt-like)
+  and NDUFAF6 (urn:mavedb:00000663-a-1; no class column). The build skipped them, so these
+  genes had only research-use-only (ExCALIBR) rows. Their per-variant results are now read
+  from the dump's VA-Spec file (`va/{urn}.va.ndjson`; only records to which that calibration
+  alone contributes; the outcome, e.g. `PS3` = strong or `BS3_supporting`, is matched back to
+  the calibration's class). `mavedb_functional.tsv.gz` gains 5,142 rows (PTEN 4,408;
+  NDUFAF6 734 genomic SNVs); no existing row changes. By default PTEN low-abundance
+  variants now get PS3_Supporting (OddsPath 29.4, capped by GN003; no BS3), and NDUFAF6
+  PS3_Moderate (OddsPath 6.0) / BS3_Moderate (0.133).
 
 - **BRCA1 / BRCA2 BP1_Strong was applied to in-frame indels that reach into a clinically
   important functional domain.** The domain test used only the first affected residue
