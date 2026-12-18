@@ -248,15 +248,18 @@ def test_old_data_table_without_ruo_column_falls_back_to_packaged(tmp_path):
     assert FunctionalAssays(Config(data_dir=tmp_path))._mavedb_path == shared / "mavedb_functional.tsv.gz"
 
 
-def test_pten_vampseq_igvf_class_calibration_used_by_default():
-    # PTEN VAMP-seq (00000013-a-1): the primary IGVF calibration is class-based and
-    # read from the dump's VA-Spec file. low/possibly_low = PS3 (OddsPath 29.4),
-    # capped at Supporting by the PTEN rule (GN003); BS3 is not applied for PTEN.
+def test_pten_vcep_table_moderate_then_mavedb_supporting():
+    # GN003: PS3_Moderate from the Mighell 2018 table (high-confidence score <= -1.11);
+    # a variant absent from it falls back to MaveDB (Matreyek VAMP-seq, primary IGVF
+    # class calibration) at PS3_Supporting. BS3 is not applied for PTEN.
     fa = FunctionalAssays(_cfg())
-    ps3 = fa.call(_v("chr10"), _ann("PTEN", "NM_000314.8", "NP_000305.3:p.Ala120Arg"))
-    assert ps3.criterion == ACMGCriterion.PS3 and ps3.strength == S.SUPPORTING
-    assert "urn:mavedb:00000013-a-1" in ps3.evidence and "research use only" not in ps3.evidence
-    bs3 = fa.call(_v("chr10"), _ann("PTEN", "NM_000314.8", "NP_000305.3:p.Ala120Val"))
+    tab = fa.call(_v("chr10"), _ann("PTEN", "NM_000314.8", "NP_000305.3:p.Ala120Arg"))
+    assert tab.criterion == ACMGCriterion.PS3 and tab.strength == S.MODERATE
+    assert "Mighell" in tab.evidence and "Table S2" in tab.evidence
+    fb = fa.call(_v("chr10"), _ann("PTEN", "NM_000314.8", "NP_000305.3:p.Leu146Thr"))
+    assert fb.criterion == ACMGCriterion.PS3 and fb.strength == S.SUPPORTING
+    assert "urn:mavedb:00000013-a-1" in fb.evidence and "research use only" not in fb.evidence
+    bs3 = fa.call(_v("chr10"), _ann("PTEN", "NM_000314.8", "NP_000305.3:p.Arg11Thr"))
     assert bs3 is None or bs3.criterion is None
 
 

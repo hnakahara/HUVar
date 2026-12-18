@@ -8,23 +8,26 @@
 #                         for variants absent from the table;
 #         not_applicable = the VCEP restricts PS3/BS3 to an approved assay list / decision tree
 #                         that does not include multiplexed assays — MaveDB not used.
+#         ps3_max / bs3_max cap the strength; ps3_max_mavedb / bs3_max_mavedb (optional) cap
+#         only the MaveDB fall-back of vcep_table+oddspath, where the VCEP allows a weaker
+#         code from assays outside its own table (PTEN: table PS3_Moderate, others Supporting).
 # Genes not listed: genes with a VCEP specification (disease_prevalence.tsv) -> not_applicable;
 # other genes -> oddspath with ps3_max=Strong, bs3_max=Strong.
-gene	policy	ps3_max	bs3_max	spec	note
-BRCA1	enigma_table9	Strong	Strong	GN092 v1.2.0	Specifications Table 9 v1.2 (2024-11-18); variants not in the table get no functional code
-BRCA2	enigma_table9	Strong	Strong	GN097 v1.2.0	Specifications Table 9 v1.2 (2024-11-18); variants not in the table get no functional code
-TP53	vcep_table+oddspath	Strong	Strong	GN009 v2.4.0	VCEP pre-assigned code for every missense variant (Functional worksheet, Table S3: Kato, Funk, Giacomelli, Kotler, Kawaguchi); variants absent from it: NCI TP53 Database flowchart (opt-in), then calibrated MaveDB data
-OTC	vcep_table	Moderate	Moderate	GN156	Lo et al. 2023 yeast complementation with the VCEP growth thresholds (<=50% PS3_Moderate, 50-65% PS3_Supporting, 65-80% BS3_Supporting, >=80% BS3_Moderate); not for the SMG motif or variants with a potential splicing impact
-GALT	vcep_table	Supporting	Supporting	GN158 v1.0.0	VCEP functional assay table (July 2024): residual activity <=20% PS3_Supporting, >50% BS3_Supporting
-PAH	vcep_table	Strong	Supporting	GN006	Variants classified by the VCEP (eRepo) take the PS3/BS3 code and strength of that classification; other Table S8 pilot assignments (Kanavy et al. 2019) with PS3 stored as PS3_Moderate (current specification: PS3_Strong not applicable)
-IDUA	vcep_table	Moderate	Supporting	GN091 v1.2.0	Appendix 3 study thresholds: PS3_Supporting <1% (Yu) / <2% (Beesley, Yogalingam, Matte), PS3_Moderate with the Matte Western blot evidence, BS3_Supporting >10%
-PTEN	oddspath	Supporting	none	GN003 v3.2.0	PS3_Supporting for an abnormal in vitro cellular assay not meeting PS3_Moderate (Mighell phosphatase <= -1.11); BS3 only from Mighell phosphatase activity
-MYOC	oddspath	Strong	Moderate	GN019 v2.1.0	Assays with OddsPath per the SVI recommendations (BS3 up to Moderate)
-CYP1B1	oddspath	Strong	none	GN104 v1.0.0	Assays with OddsPath per the SVI recommendations (no OddsPath-based BS3)
-MLH1	oddspath	Strong	Strong	GN115 v2.0.0	InSiGHT: calibrated functional assays by OddsPath
-MSH2	oddspath	Strong	Strong	GN137 v2.0.0	InSiGHT: calibrated functional assays by OddsPath
-MSH6	oddspath	Strong	Strong	GN138 v2.0.0	InSiGHT: calibrated functional assays by OddsPath
-PMS2	oddspath	Strong	Strong	GN139 v2.0.0	InSiGHT: calibrated functional assays by OddsPath
-GCK	not_applicable	none	none	GN086 v3.1.0	PS3/BS3 decision tree requires purified-enzyme kinetics (RAI / RSI, GKRP/GKA interaction)
-KCNQ4	oddspath	Supporting	Supporting	GN005 v2.0.0	Hearing Loss VCEP: assays outside the predefined list (GJB2 / SLC26A4 / COCH) may give PS3_Supporting / BS3_Supporting when validated with known pathogenic and benign variants, related to the phenotype and close to physiological conditions; MaveDB clinical calibrations (Zheng 2022 KCNQ4 currents, IGVF calibration on ClinVar controls) capped at Supporting
-SGCB	vcep_table	Moderate	none	GN184 v2.0.0	Li et al. 2023 sarcoglycan complex cell surface localization (MaveDB urn:mavedb:00000659-a-1), functional score < -0.5 PS3_Moderate (named in the specification; supplementary file "PS3 assays_SGCB"); BS3 not applicable
+gene	policy	ps3_max	bs3_max	spec	note	ps3_max_mavedb	bs3_max_mavedb
+BRCA1	enigma_table9	Strong	Strong	GN092 v1.2.0	Specifications Table 9 v1.2 (2024-11-18); variants not in the table get no functional code		
+BRCA2	enigma_table9	Strong	Strong	GN097 v1.2.0	Specifications Table 9 v1.2 (2024-11-18); variants not in the table get no functional code		
+TP53	vcep_table+oddspath	Strong	Strong	GN009 v2.4.0	VCEP pre-assigned code for every missense variant (Functional worksheet, Table S3: Kato, Funk, Giacomelli, Kotler, Kawaguchi); variants absent from it: NCI TP53 Database flowchart (opt-in), then calibrated MaveDB data		
+OTC	vcep_table	Moderate	Moderate	GN156	Lo et al. 2023 yeast complementation with the VCEP growth thresholds (<=50% PS3_Moderate, 50-65% PS3_Supporting, 65-80% BS3_Supporting, >=80% BS3_Moderate); not for the SMG motif or variants with a potential splicing impact		
+GALT	vcep_table	Supporting	Supporting	GN158 v1.0.0	VCEP functional assay table (July 2024): residual activity <=20% PS3_Supporting, >50% BS3_Supporting		
+PAH	vcep_table	Strong	Supporting	GN006	Variants classified by the VCEP (eRepo) take the PS3/BS3 code and strength of that classification; other Table S8 pilot assignments (Kanavy et al. 2019) with PS3 stored as PS3_Moderate (current specification: PS3_Strong not applicable)		
+IDUA	vcep_table	Moderate	Supporting	GN091 v1.2.0	Appendix 3 study thresholds: PS3_Supporting <1% (Yu) / <2% (Beesley, Yogalingam, Matte), PS3_Moderate with the Matte Western blot evidence, BS3_Supporting >10%		
+PTEN	vcep_table+oddspath	Moderate	none	GN003 v3.2.0	PS3_Moderate from Mighell et al. 2018 Table S2 (high confidence, cumulative score <= -1.11), named in the specification; variants absent from that table fall back to MaveDB at PS3_Supporting ("other studies demonstrating ... abnormal in vitro cellular assay that does not meet PS3_Moderate"); BS3 not applied	Supporting	none
+MYOC	oddspath	Strong	Moderate	GN019 v2.1.0	Assays with OddsPath per the SVI recommendations (BS3 up to Moderate)		
+CYP1B1	oddspath	Strong	none	GN104 v1.0.0	Assays with OddsPath per the SVI recommendations (no OddsPath-based BS3)		
+MLH1	oddspath	Strong	Strong	GN115 v2.0.0	InSiGHT: calibrated functional assays by OddsPath		
+MSH2	oddspath	Strong	Strong	GN137 v2.0.0	InSiGHT: calibrated functional assays by OddsPath		
+MSH6	oddspath	Strong	Strong	GN138 v2.0.0	InSiGHT: calibrated functional assays by OddsPath		
+PMS2	oddspath	Strong	Strong	GN139 v2.0.0	InSiGHT: calibrated functional assays by OddsPath		
+GCK	not_applicable	none	none	GN086 v3.1.0	PS3/BS3 decision tree requires purified-enzyme kinetics (RAI / RSI, GKRP/GKA interaction)		
+KCNQ4	oddspath	Supporting	Supporting	GN005 v2.0.0	Hearing Loss VCEP: assays outside the predefined list (GJB2 / SLC26A4 / COCH) may give PS3_Supporting / BS3_Supporting when validated with known pathogenic and benign variants, related to the phenotype and close to physiological conditions; MaveDB clinical calibrations (Zheng 2022 KCNQ4 currents, IGVF calibration on ClinVar controls) capped at Supporting		
+SGCB	vcep_table	Moderate	none	GN184 v2.0.0	Li et al. 2023 sarcoglycan complex cell surface localization (MaveDB urn:mavedb:00000659-a-1), functional score < -0.5 PS3_Moderate (named in the specification; supplementary file "PS3 assays_SGCB"); BS3 not applicable		

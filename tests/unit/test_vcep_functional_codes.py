@@ -209,3 +209,20 @@ def test_sgcb_synonymous_and_start_codon_not_listed():
     # Synonymous variants are the study's negative controls (p.Ile86= scores -0.6).
     assert _call(_ann("SGCB", "NM_000232.5", "NP_000223.1:p.Ile86=", csq=CT.SYNONYMOUS)) is None
     assert _call(_ann("SGCB", "NM_000232.5", "NP_000223.1:p.Met1Arg")) is None
+
+
+def test_pten_table_is_moderate_only_and_mavedb_cap_is_supporting():
+    """GN003: only the Mighell PS3_Moderate rows are tabled; a high-confidence variant
+    above the threshold is not listed, so PS3_Supporting can still come from MaveDB."""
+    import csv
+    from acmg_classifier.criteria.functional_assays import _REPO
+    rows = [r for r in csv.DictReader(
+        (ln for ln in (_REPO / "vcep_functional_codes.tsv").open(encoding="utf-8")
+         if not ln.startswith("#")), delimiter="\t") if r["gene"] == "PTEN"]
+    assert rows and {(r["code"], r["strength"]) for r in rows} == {("PS3", "moderate")}
+    assert all(float(r["value"]) <= -1.11 for r in rows)
+    assert all(not r["aa_change"].startswith("Met1") for r in rows)   # start loss: PVS1
+    fa = FunctionalAssays(_cfg())
+    policy, ps3_max, bs3_max, _ = fa.policy("PTEN")
+    assert policy == "vcep_table+oddspath" and ps3_max == S.MODERATE and bs3_max is None
+    assert fa._fallback_max("PTEN", ps3_max, bs3_max) == (S.SUPPORTING, None)

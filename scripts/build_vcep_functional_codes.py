@@ -44,6 +44,17 @@ Sources (download the files from each specification's document page):
   (urn:mavedb:00000659-a-1) in ``resources/shared/mavedb_functional.tsv.gz``
   (``--sgcb``); missense variants only (synonymous variants are the study's
   negative controls; p.Met1 changes are start-loss, PVS1 territory).
+* PTEN (GN003 v3.2.0) — the specification names Mighell et al. 2018 (PMID 29706350)
+  for PS3_Moderate: in Table S2 of that paper (``--pten``, the article's mmc2.xlsx)
+  look the variant up in column A or B, require column I (High_conf) TRUE, and apply
+  PS3_Moderate when the cumulative score of column G is <= -1.11. Only those rows are
+  written: a high-confidence variant above the threshold is NOT listed as "no
+  evidence", because the specification still allows PS3_Supporting from other
+  studies (an abnormal in vitro cellular assay that does not meet PS3_Moderate), which
+  reaches it through the MaveDB fall-back of ``vcep_table+oddspath``. BS3 is not part
+  of the PS3 section of the specification. The same scores are in the MaveDB score set
+  of the study (urn:mavedb:00000054-a-1, with the High_conf column); the two agree
+  exactly for all 7,657 missense variants (checked 2026-12-18).
 
 ``--keep-other-genes`` keeps the rows already in ``--out`` for genes that are not
 rebuilt in this run (e.g. add SGCB without the TP53 / OTC / ... source files).
@@ -56,6 +67,7 @@ Usage:
         --erepo resources/GRCh38/erepo_classifications_hg38.tsv \\
         --idua Appendix-3-functional-assays_IDUA.xlsx \\
         --sgcb resources/shared/mavedb_functional.tsv.gz \\
+        --pten 1-s2.0-S0002929718301071-mmc2.xlsx \\
         --out resources/shared/vcep_functional_codes.tsv
 
     # only SGCB, keeping the other genes' rows
@@ -350,6 +362,44 @@ def sgcb(mavedb: Path) -> list[dict]:
     return out
 
 
+PTEN_THRESHOLD = -1.11            # GN003: Mighell cumulative score <= -1.11 -> PS3_Moderate
+
+
+def pten(xlsx: Path) -> list[dict]:
+    """Mighell et al. 2018 Table S2 coded with the GN003 threshold (high confidence only)."""
+    rows = list(_sheet_rows(xlsx, "Table S2"))
+    head = next((i for i, r in enumerate(rows) if r and r[0] == "Variant (one letter)"), None)
+    if head is None:
+        raise SystemExit(f"PTEN: no Table S2 header row in {xlsx}")
+    col = {name: i for i, name in enumerate(rows[head])}
+    for need in ("Variant (three letter)", "Type", "Cum_score", "High_conf"):
+        if need not in col:
+            raise SystemExit(f"PTEN: column {need!r} missing from Table S2")
+    out = []
+    for r in rows[head + 1:]:
+        if not r or not r[0] or r[col["Type"]] != "missense":
+            continue
+        if r[col["High_conf"]].strip().lower() not in ("true", "1", "1.0"):
+            continue                                    # column I: high confidence only
+        try:
+            score = float(r[col["Cum_score"]])
+        except ValueError:
+            continue
+        if score > PTEN_THRESHOLD:
+            continue      # PS3_Supporting may still come from another assay (MaveDB fall-back)
+        aa = r[col["Variant (three letter)"]].strip()
+        if not re.fullmatch(r"[A-Z][a-z]{2}\d+[A-Z][a-z]{2}", aa) or aa.startswith("Met1"):
+            continue                                    # start codon: PVS1 territory
+        out.append(dict(gene="PTEN", transcript="NM_000314", aa_change=aa, seq_change="",
+                        hgvs_c="", code="PS3", strength="moderate", value=f"{score:g}",
+                        source="Mighell et al. 2018 phosphatase activity, Table S2 "
+                               "(PMID 29706350; MaveDB urn:mavedb:00000054-a-1)",
+                        note="high-confidence cumulative score <= -1.11"))
+    if not out:
+        raise SystemExit(f"PTEN: no high-confidence variants at or below {PTEN_THRESHOLD} in {xlsx}")
+    return out
+
+
 def _existing_rows(path: Path) -> list[dict]:
     import csv
     if not path.exists():
@@ -369,6 +419,8 @@ def main() -> None:
     ap.add_argument("--idua", type=Path)
     ap.add_argument("--sgcb", type=Path,
                     help="MaveDB functional table (resources/shared/mavedb_functional.tsv.gz)")
+    ap.add_argument("--pten", type=Path,
+                    help="Mighell et al. 2018 supplementary workbook (mmc2.xlsx, Table S2)")
     ap.add_argument("--keep-other-genes", action="store_true",
                     help="keep the rows of --out for genes not rebuilt in this run")
     ap.add_argument("--out", type=Path, default=Path("resources/shared/vcep_functional_codes.tsv"))
@@ -381,6 +433,8 @@ def main() -> None:
         rows += pah(a.pah, a.erepo)
     if a.sgcb:
         rows += sgcb(a.sgcb)
+    if a.pten:
+        rows += pten(a.pten)
     if a.keep_other_genes:
         rebuilt = {r["gene"] for r in rows}
         rows = [r for r in _existing_rows(a.out) if r["gene"] not in rebuilt] + rows

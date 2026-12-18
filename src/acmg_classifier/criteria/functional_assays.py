@@ -2,7 +2,7 @@
 
 Sources, chosen per gene by ``resources/shared/functional_evidence_rules.tsv``:
 
-* ``vcep_table`` (TP53, OTC, GALT, PAH, IDUA, SGCB): variant-level codes from the functional
+* ``vcep_table`` (TP53, OTC, GALT, PAH, IDUA, SGCB, PTEN): variant-level codes from the functional
   evidence files the VCEPs attach to their CSpec specifications
   (``resources/shared/vcep_functional_codes.tsv``, built by
   ``scripts/build_vcep_functional_codes.py``): the TP53 VCEP pre-assigned code for
@@ -312,7 +312,10 @@ class FunctionalAssays:
             vt = self._vcep_table(annotation, pc, ps3_max, bs3_max, spec)
             if vt is not None or policy != "vcep_table+oddspath" or pc.consequence in _NULL:
                 return vt
-            return self._mavedb(variant, annotation, pc, ps3_max, bs3_max, spec)
+            # The VCEP may allow a weaker code from assays outside its own table
+            # (PTEN GN003: table PS3_Moderate, other in vitro assays PS3_Supporting).
+            fb_ps3, fb_bs3 = self._fallback_max(pc.gene_symbol, ps3_max, bs3_max)
+            return self._mavedb(variant, annotation, pc, fb_ps3, fb_bs3, spec)
         if policy == "enigma_table9":
             # VCEP-curated per variant, splicing included: applied as listed.
             t9 = self._table9(annotation, pc.gene_symbol)
@@ -325,6 +328,15 @@ class FunctionalAssays:
         if policy != "oddspath" or pc.consequence in _NULL:
             return None
         return self._mavedb(variant, annotation, pc, ps3_max, bs3_max, spec)
+
+    def _fallback_max(self, gene: str, ps3_max, bs3_max):
+        """ps3_max_mavedb / bs3_max_mavedb of the rule, else the table's own caps."""
+        r = self._rules.get(gene) or {}
+        out = []
+        for col, default in (("ps3_max_mavedb", ps3_max), ("bs3_max_mavedb", bs3_max)):
+            text = (r.get(col) or "").strip()
+            out.append(_strength_of(text) if text else default)
+        return tuple(out)
 
     def vcep_call(self, variant, annotation) -> Optional[FunctionalCall]:
         """The VCEP variant-level table only (no MaveDB fallback); None when the

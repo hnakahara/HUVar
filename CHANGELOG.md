@@ -9,6 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **PTEN PS3_Moderate from Mighell et al. 2018 (PTEN VCEP GN003 v3.2.0).** The specification
+  names the massively parallel phosphatase assay of Mighell et al. 2018 (PMID 29706350) for
+  PS3_Moderate: in Table S2 of that paper, column I (High_conf) TRUE and the cumulative score
+  of column G <= -1.11. Those 1,760 missense variants are coded into
+  `vcep_functional_codes.tsv` (`build_vcep_functional_codes.py --pten <mmc2.xlsx>`; p.Met1
+  changes excluded as start-loss), and PTEN moves from `oddspath` to `vcep_table+oddspath`
+  (PS3 max Moderate, no BS3). The scores of that table and of the study's MaveDB score set
+  (urn:mavedb:00000054-a-1, which carries the High_conf column) agree exactly for all 7,657
+  missense variants.
+- **Per-source strength caps for `vcep_table+oddspath`:** `functional_evidence_rules.tsv` takes
+  the optional columns `ps3_max_mavedb` / `bs3_max_mavedb`, which cap only the MaveDB
+  fall-back. PTEN uses them for the specification's second tier, PS3_Supporting for "other
+  studies demonstrating ... abnormal in vitro cellular assay" that does not meet PS3_Moderate
+  (e.g. the Matreyek 2018 VAMP-seq abundance scores): a variant in the Mighell table gets
+  PS3_Moderate, one absent from it PS3_Supporting.
+
 - **SGCB PS3 from Li et al. 2023 (LGMD VCEP GN184 v2.0).** The specification names the
   sarcoglycan complex cell surface localization assay of Li et al. 2023 (PMID 37317968;
   supplementary file "PS3 assays_SGCB"): functional score < -0.5 gives PS3_Moderate, and
